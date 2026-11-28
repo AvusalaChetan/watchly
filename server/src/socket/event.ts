@@ -9,6 +9,11 @@ export const ROOM_JOIN_ACCEPTED = "room:join-accepted";
 export const ROOM_JOIN_REJECTE = "room:join-rejecte";
 export const ROOM_JOIN_REJECTED = "room:join-rejected";
 
+export const VIDEO_PLAY = "video:play";
+export const VIDEO_PAUSE = "video:pause";
+ export const VIDEO_SEEK = "video:seek";
+
+
 export const MESSAGE = "message";
 
 export const ERROR = "error:message";

@@ -5,8 +5,9 @@ import type {
   ClientToServerEvents,
   InterServerEvents,
   ServerToClientEvents,
-} from "../types/types.js";
+} from "./types/socket.types.js";
 import {registerRoomHandlers} from "./handlers/room.handler.js";
+import {registerVideoHandlers} from "./handlers/video.handler.js";
 
 export default function socketServer(httpServer: HttpServer) {
   const io = new Server<
@@ -24,6 +25,7 @@ export default function socketServer(httpServer: HttpServer) {
 
   io.on("connection", async (socket) => {
     registerRoomHandlers(io, socket);
+    registerVideoHandlers(io, socket);
 
     socket.on("disconnect", () => {
       console.log(`User Disconnected : ${socket.id}`);

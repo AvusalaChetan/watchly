@@ -1,4 +1,4 @@
-import {Server, Socket} from "socket.io";
+import type {Server, Socket} from "socket.io";
 import requestModel from "../../models/request.model.js";
 import {getRoomId} from "../../utils/getRoomId.js";
 import {
@@ -14,10 +14,11 @@ import {
   ROOM_LEAVE,
 } from "../event.js";
 import {room} from "../state/rooms.js";
+import {playbackStates} from "../state/playbackStates.js";
+import type {PlaybackState} from "../types/state.types.js";
 
 export function registerRoomHandlers(io: Server, socket: Socket) {
   const {user} = socket.data;
-
   socket.join("user:" + user._id.toString());
 
   socket.on(ROOM_CREATE, () => {
@@ -30,6 +31,8 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       time: 0,
       updatedAt: Date.now(),
     });
+
+    console.log("room created", room);
 
     socket.join(roomId);
     socket.emit(ROOM_CREATED, {
@@ -90,9 +93,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
   socket.on(
     ROOM_JOIN_ACCEPTE,
-    async (data: {roomId: string; requestId: string}) => {
+    async (data: {
+      roomId: string;
+      requestId: string;
+      playbackStates: PlaybackState;
+    }) => {
       try {
-        const {roomId, requestId} = data ?? {};
+        const {roomId, requestId, playbackStates: initialPlaybackState} = data;
 
         if (!roomId || !requestId) {
           socket.emit(ERROR, {message: "roomId or requestId missing"});
@@ -104,6 +111,11 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "only the host can accept"});
           return;
         }
+
+        playbackStates.set(roomId, {
+          ...initialPlaybackState,
+          updatedAt: Date.now(),
+        });
 
         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
@@ -126,8 +138,12 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         if (!r.members.includes(requesterId)) {
           r.members.push(requesterId);
         }
-
         io.in("user:" + requesterId).socketsJoin(roomId);
+        const pbState = playbackStates.get(roomId);
+
+        if (pbState) {
+          io.to("user:" + requesterId).emit(ROOM_JOIN_ACCEPTED, pbState);
+        }
 
         io.to(roomId).emit(ROOM_JOIN_ACCEPTED, {
           alert: `${requesterName} is joined`,
@@ -186,7 +202,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
   socket.on(ROOM_LEAVE, async (data: {roomId: string}) => {
     try {
       const {roomId} = data ?? {};
-      const userId:string = user._id.toString();
+      const userId: string = user._id.toString();
       if (!roomId) {
         socket.emit(ERROR, {message: "roomId missing"});
         return;
@@ -205,12 +221,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       }
 
       if (r.hostId === userId) {
-        io.to(roomId).emit(ROOM_CLOSE, {
+        io.to(roomId).emit(ROOM_LEAVE, {
           alert: "Host left the room and the room was closed",
         });
 
         io.in(roomId).socketsLeave(roomId);
         room.delete(roomId);
+        playbackStates.delete(roomId);
         await requestModel.deleteMany({roomId});
         return;
       }

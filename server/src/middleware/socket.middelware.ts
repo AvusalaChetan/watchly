@@ -1,19 +1,14 @@
-import type { ExtendedError, Socket } from "socket.io";
+import type {ExtendedError, Socket} from "socket.io";
 import userModel from "../models/user.model.js";
 import type {
   ClientToServerEvents,
   InterServerEvents,
-  ServerToClientEvents
-} from "../types/types.js";
-import { readAccessToken } from "../utils/auth.utils.js";
+  ServerToClientEvents,
+} from "../socket/types/socket.types.js";
+import {readAccessToken} from "../utils/auth.utils.js";
 
 export const socketAuthenticated = async (
-  socket: Socket<
-    ClientToServerEvents,
-    ServerToClientEvents,
-    InterServerEvents
- 
-  >,
+  socket: Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents>,
   next: (error?: ExtendedError) => void,
 ) => {
   try {
@@ -24,7 +19,7 @@ export const socketAuthenticated = async (
     const {userId, role} = readAccessToken(token);
     const user = await userModel.findById(userId);
     if (!user) return;
-    socket.data.user = user
+    socket.data.user = user;
 
     next();
   } catch (error) {
