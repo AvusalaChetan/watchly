@@ -1,7 +1,7 @@
 import { type Server as HttpServer } from "node:http";
 import { Server } from "socket.io";
 import { socketAuthenticated } from "../middleware/socket.middelware.js";
-import { rejoinHandler } from "./handlers/rejoin.handler.js";
+import { reConnectHandler } from "./handlers/rejoin.handler.js";
 import { registerRoomHandlers } from "./handlers/room.handler.js";
 import { registerVideoHandlers } from "./handlers/video.handler.js";
 import type {
@@ -28,7 +28,7 @@ export default function socketServer(httpServer: HttpServer) {
   io.use(socketAuthenticated);
 
   io.on("connection", async (socket) => {
-    await rejoinHandler(socket);
+    await reConnectHandler(socket);
     registerRoomHandlers(io, socket);
     registerVideoHandlers(io, socket);
 

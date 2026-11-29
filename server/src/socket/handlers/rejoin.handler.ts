@@ -5,7 +5,7 @@ import {playbackStates} from "../state/playbackStates.js";
 import {room} from "../state/rooms.js";
 import type {PlaybackState} from "../types/state.types.js";
 
-export async function rejoinHandler(socket: Socket) {
+export async function reConnectHandler(socket: Socket) {
   const user = socket.data.user;
   socket.join("user:" + user._id.toString());
   const roomId = socket.handshake.auth.roomId;
