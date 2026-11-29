@@ -1,3 +1,5 @@
+import type { PlaybackState } from "./state.types.js";
+
  
 export type UserRequest = {
   _id: string;
@@ -24,7 +26,7 @@ export interface ServerToClientEvents {
   "room:created": (data: {roomId: string}) => void;
   "room:leave": (data: {roomId: string}) => void;
   "room:join-request": (data: JoinRequestPayload) => void;
-  "room:join-accepted": (data: {alert: string}) => void;
+  "room:join-accepted": (data: {message: string,pbState?:PlaybackState}) => void;
 }
 
 export interface InterServerEvents {}

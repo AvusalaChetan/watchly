@@ -146,7 +146,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         }
 
         io.to(roomId).emit(ROOM_JOIN_ACCEPTED, {
-          alert: `${requesterName} is joined`,
+          message: `${requesterName} is joined`,
         });
       } catch (error) {
         console.error("room:join-accept failed", error);
@@ -190,7 +190,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         await requestModel.findByIdAndUpdate(requestId, {status: "rejected"});
 
         io.to("user:" + requesterId).emit(ROOM_JOIN_REJECTED, {
-          alert: `${requesterName} is rejected by host`,
+          message: `${requesterName} is rejected by host`,
         });
       } catch (error) {
         console.error("room:join-rejected failed", error);
@@ -222,7 +222,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
       if (r.hostId === userId) {
         io.to(roomId).emit(ROOM_LEAVE, {
-          alert: "Host left the room and the room was closed",
+          message: "Host left the room and the room was closed",
         });
 
         io.in(roomId).socketsLeave(roomId);
@@ -238,7 +238,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       io.in("user:" + userId).socketsLeave(roomId);
 
       io.to(roomId).emit("ROOM_LEAVE", {
-        alert: `${user.username} has left the room`,
+        message: `${user.username} has left the room`,
       });
     } catch (error) {
       console.error("ROOM_LEAVE failed", error);

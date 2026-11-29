@@ -9,17 +9,14 @@ export const useSocket = () => {
 
   useEffect(() => {
     const socket = io(import.meta.env.VITE_SOCKET_URL, {
-      auth: {token: accessToken},
-      extraHeaders: {
-        authrization: `Bearet ${accessToken}`,
-      },
+      auth: {token: accessToken, roomId},
     });
     socket.connect();
     setSocket(socket);
     return () => {
       socket.disconnect();
     };
-  }, [accessToken]);
+  }, [accessToken, roomId]);
 
   return {socket, roomId, setRoomId};
 };
