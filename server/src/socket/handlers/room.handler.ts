@@ -8,6 +8,7 @@ import {
   ROOM_CREATED,
   ROOM_JOIN_ACCEPTE,
   ROOM_JOIN_ACCEPTED,
+  ROOM_JOIN_RECEIVED,
   ROOM_JOIN_REJECTE,
   ROOM_JOIN_REJECTED,
   ROOM_JOIN_REQUEST,
@@ -15,7 +16,6 @@ import {
 } from "../event.js";
 import {playbackStates} from "../state/playbackStates.js";
 import {room} from "../state/rooms.js";
-import type {PlaybackState} from "../types/state.types.js";
 
 export function registerRoomHandlers(io: Server, socket: Socket) {
   const {user} = socket.data;
@@ -23,13 +23,21 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
   socket.on(ROOM_CREATE, () => {
     const roomId = getRoomId();
+    const now = Date.now();
 
     room.set(roomId, {
       hostId: user._id.toString(),
       members: [user._id.toString()],
       playing: false,
       time: 0,
-      updatedAt: Date.now(),
+      updatedAt: now,
+    });
+
+    playbackStates.set(roomId, {
+      time: 0,
+      isPlaying: false,
+      videoId: null,
+      updatedAt: now,
     });
 
     console.log("room created", room);
@@ -75,7 +83,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         status: "pending",
       });
 
-      io.to("user:" + r.hostId).emit("room:join-received", {
+      io.to("user:" + r.hostId.toString()).emit(ROOM_JOIN_RECEIVED, {
         userRequest: {
           _id: userRequest.id,
           roomId: userRequest.roomId,
@@ -93,13 +101,9 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
   socket.on(
     ROOM_JOIN_ACCEPTE,
-    async (data: {
-      roomId: string;
-      requestId: string;
-      playbackStates: PlaybackState;
-    }) => {
+    async (data: {roomId: string; requestId: string}) => {
       try {
-        const {roomId, requestId, playbackStates: initialPlaybackState} = data;
+        const {roomId, requestId} = data;
 
         if (!roomId || !requestId) {
           socket.emit(ERROR, {message: "roomId or requestId missing"});
@@ -111,11 +115,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "only the host can accept"});
           return;
         }
-
-        playbackStates.set(roomId, {
-          ...initialPlaybackState,
-          updatedAt: Date.now(),
-        });
 
         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
@@ -166,7 +165,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           return;
         }
         const r = room.get(roomId);
-        if (!r || r.hostId !== user._id.toString()) {
+        if (!r || r.hostId.toString() !== user._id.toString()) {
           socket.emit(ERROR, {message: "only the host can accept or reject"});
           return;
         }
@@ -220,7 +219,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         return;
       }
 
-      if (r.hostId === userId) {
+      if (r.hostId.toString() === userId) {
         io.to(roomId).emit(ROOM_CLOSED, {
           message: "Host left the room and the room was closed",
         });

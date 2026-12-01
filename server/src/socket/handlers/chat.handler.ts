@@ -31,7 +31,7 @@ export function handleChatMessage(io: Server, socket: Socket) {
 
     io.to(roomId).emit(MESSAGE, {
       data: {
-        user: {username: user.username, id: user._id},
+        user: {username: user.username, id: user._id.toString()},
         message: message.trim(),
         createdAt: Date.now(),
       },
