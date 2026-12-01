@@ -3,7 +3,7 @@ import requestModel from "../../models/request.model.js";
 import {getRoomId} from "../../utils/getRoomId.js";
 import {
   ERROR,
-  ROOM_CLOSE,
+  ROOM_CLOSED,
   ROOM_CREATE,
   ROOM_CREATED,
   ROOM_JOIN_ACCEPTE,
@@ -13,8 +13,8 @@ import {
   ROOM_JOIN_REQUEST,
   ROOM_LEAVE,
 } from "../event.js";
-import {room} from "../state/rooms.js";
 import {playbackStates} from "../state/playbackStates.js";
+import {room} from "../state/rooms.js";
 import type {PlaybackState} from "../types/state.types.js";
 
 export function registerRoomHandlers(io: Server, socket: Socket) {
@@ -221,7 +221,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       }
 
       if (r.hostId === userId) {
-        io.to(roomId).emit(ROOM_LEAVE, {
+        io.to(roomId).emit(ROOM_CLOSED, {
           message: "Host left the room and the room was closed",
         });
 

@@ -3,7 +3,7 @@ import {ERROR, VIDEO_PAUSE, VIDEO_PLAY, VIDEO_SEEK} from "../event.js";
 import {playbackStates} from "../state/playbackStates.js";
 import {room} from "../state/rooms.js";
 
-export function registerVideoHandlers(io: Server, socket: Socket) {
+export function videoHandlers(io: Server, socket: Socket) {
   const {user} = socket.data;
   socket.on(
     VIDEO_PLAY,
