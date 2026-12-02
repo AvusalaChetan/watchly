@@ -1,15 +1,20 @@
-import {Outlet} from "react-router";
+import { Outlet } from "react-router";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import { useAppSelector } from "../store/hooks/storeHookes";
+import Button from "../../shared/ui/components/Button";
+import Header from "../components/Header";
 
 const MainLayout = () => {
+
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-(--bg) text-(--foreground)">
+    <main className="flex min-h-screen w-full bg-(--bg) text-(--foreground)">
       <Navbar />
-      <div className="min-h-[calc(100vh-4rem)] px-4">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col justify-between px-4 py-8">
+    <Header />
         <Outlet />
+        <Footer />
       </div>
-      <Footer />
     </main>
   );
 };

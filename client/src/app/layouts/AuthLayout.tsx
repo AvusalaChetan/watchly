@@ -1,11 +1,13 @@
-import {Outlet} from "react-router";
+import { Outlet } from "react-router";
+import Logo from "../../shared/ui/Logo";
 import Footer from "../components/Footer";
-import Header from "../components/Header";
 
 const AuthLayout = () => {
   return (
     <main className="min-h-screen bg-(--bg) text-(--foreground)">
-      <Header />
+     <div className="border-b p-4 w-[80%] mx-auto">
+      <Logo/>
+     </div>
       <div className="bg-(--bg) text-(--foreground)">
         <Outlet />
       </div>

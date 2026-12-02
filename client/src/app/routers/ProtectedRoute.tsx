@@ -14,7 +14,7 @@ const ProtectedRoute = () => {
   }
 
   return (
-    <div className="min-h-screen w-screen overflow-x-hidden">
+    <div className="min-h-screen w-screen ">
       <Outlet />
     </div>
   );
