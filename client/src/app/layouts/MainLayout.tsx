@@ -1,17 +1,63 @@
-import { Outlet } from "react-router";
-import Footer from "../components/Footer";
+import {Outlet} from "react-router";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
+import {ChatBox} from "../../feature/watch-together";
+import {useState} from "react";
 
 const MainLayout = () => {
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isChatMounted, setIsChatMounted] = useState(false);
+
+  const openChat = () => {
+    setIsChatMounted(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setIsChatOpen(true)),
+    );
+  };
+
+  const closeChat = () => setIsChatOpen(false);
+
   return (
-    <div className="flex min-h-screen w-full bg-(--bg) text-(--foreground)">
+    <div className="flex h-dvh w-full overflow-hidden bg-(--bg) text-(--foreground)">
       <Navbar />
-      <main className="flex min-h-screen min-w-0 flex-1 flex-col justify-between px-4 py-8">
-        <Header />
-        <Outlet />
-        <Footer />
-      </main>
+
+      <div className="flex h-full min-w-0 flex-1 flex-col px-4 py-6">
+        <Header onOpenChat={openChat} />
+
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto py-4">
+            <Outlet />
+          </div>
+
+          {isChatMounted && (
+            <aside
+              aria-hidden={!isChatOpen}
+              inert={!isChatOpen}
+              className={`shrink-0 overflow-hidden transition-[width,height,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
+                isChatOpen
+                  ? "h-96 w-full opacity-100 lg:h-full lg:w-92"
+                  : "pointer-events-none h-0 w-full opacity-0 lg:h-full lg:w-0"
+              }`}
+              onTransitionEnd={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (
+                  !isChatOpen &&
+                  (e.propertyName === "width" || e.propertyName === "height")
+                ) {
+                  setIsChatMounted(false);
+                }
+              }}
+            >
+              <div className="h-full w-full lg:w-92 lg:pl-4">
+                <ChatBox
+                  onClose={closeChat}
+                  className="h-full overflow-hidden rounded-2xl"
+                />
+              </div>
+            </aside>
+          )}
+        </main> 
+      </div>
     </div>
   );
 };

@@ -3,8 +3,6 @@ import {Link, useParams} from "react-router";
 import {formatDuration} from "../../../../shared/utils/formatDuration";
 import {useVideo} from "../../hooks/videoHook";
 import type {Genre} from "../../types/video.types";
-import {ChatBox} from "../../../watch-together";
-
 const WatchPage = () => {
   const {id: videoId} = useParams();
   const {video, isLoading, isError} = useVideo(videoId);
@@ -43,7 +41,7 @@ const WatchPage = () => {
   return (
     <div className="mx-auto w-full max-w-360 space-y-4 px-4 py-4">
       
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_30rem]">
+      <div className="w-full">
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-(--bg) border border-(--border) ">
           <video
             src={video.videoUrl}
@@ -53,8 +51,6 @@ const WatchPage = () => {
             className="size-full"
           />
         </div>
-
-        <ChatBox />
       </div>
 
       <h1 className="text-xl font-semibold capitalize md:text-2xl">

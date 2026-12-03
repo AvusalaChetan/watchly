@@ -15,6 +15,7 @@ import AdminRoutes from "./AdminRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 import {AuthPageLoader} from "../../shared/ui/components/Loaders";
+import NotFoundPage from "../../shared/ui/pages/NotFoundPage";
 
 const Register = lazy(() => import("../../feature/auth/ui/pages/Register"));
 const Login = lazy(() => import("../../feature/auth/ui/pages/Login"));
@@ -106,6 +107,10 @@ const routers = createBrowserRouter([
       },
     ],
   },
+  {
+    path:'*',
+    element:<NotFoundPage/>
+  }
 ]);
 
 const Router = () => {

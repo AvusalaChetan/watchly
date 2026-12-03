@@ -11,24 +11,25 @@ type Props = {
   setSearchInput: Dispatch<SetStateAction<string>>;
 };
 
-const SearchList = ({result, setSearchInput}: Props) => {
+const SearchList = ({result}: Props) => {
   const navigate = useNavigate();
 
   const handileNavigate = (id:string) => {
     navigate(`/video/watch/${id}`);
-    setSearchInput('')
+    
   };
+
   return (
     <div className="max-h-[min(25rem,80vh)] overflow-y-scroll rounded-xl border border-(--border) bg-(--surface) shadow-xl">
       <div className="divide-y divide-(--border)">
         {result !== undefined &&
           result.slice(0, 5).map((item: Video) => (
             <div
-               key={item?.title}
+              key={item._id}
               onClick={()=>handileNavigate(item?._id)}
-              className="flex min-h-15 items-center gap-3 px-3 py-2.5 transition-colors odd:bg-white/5 hover:bg-white/10 sm:px-4"
+              className="flex min-h-15 items-center gap-3 px-3 py-2.5 transition-colors odd:bg-white/5 hover:bg-white/10 sm:px-4 cursor-pointer"
             >
-              <div className="size-14 shrink-0 overflow-hidden rounded-md bg-(--bg) [&_img]:size-full! [&_img]:object-cover!">
+              <div className="size-14 shrink-0 overflow-hidden rounded-md bg-(--bg) [&_img]:size-full! [&_img]:object-cover! ">
                 <img
                   src={item.thumbnailUrl}
                   alt=""
@@ -36,13 +37,13 @@ const SearchList = ({result, setSearchInput}: Props) => {
                   loading="eager"
                 />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0  ">
                 <h4 className="truncate text-sm font-semibold capitalize text-(--foreground)">
                   {item.title}
                 </h4>
                 <div className="mt-1 flex truncate gap-2 text-xs capitalize text-(--muted)">
                   {item.genre?.map((g) => (
-                    <span>{g}</span>
+                    <span key={g}>{g}</span>
                   ))}
                 </div>
               </div>
