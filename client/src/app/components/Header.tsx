@@ -12,8 +12,7 @@ const Header = ({onOpenChat}:PropType) => {
   const {user} = useAppSelector((s) => s.auth);
 
   const {data, isLoading, searchVal, setSearchVal} = useSearch();
-  console.log(data?.result);
-  return (
+   return (
     <header className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3">
       <p className="truncate text-base font-medium capitalize">
         Hello, {user?.name ?? "Guest"}

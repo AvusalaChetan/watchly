@@ -1,8 +1,8 @@
-import {Outlet} from "react-router";
+import { useState } from "react";
+import { Outlet } from "react-router";
+import WatchTogetherPanel from "../../feature/watch-together/ui/components/main/WatchTogetherPanel";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import {ChatBox} from "../../feature/watch-together";
-import {useState} from "react";
 
 const MainLayout = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -49,7 +49,7 @@ const MainLayout = () => {
               }}
             >
               <div className="h-full w-full lg:w-92 lg:pl-4">
-                <ChatBox
+                <WatchTogetherPanel
                   onClose={closeChat}
                   className="h-full overflow-hidden rounded-2xl"
                 />

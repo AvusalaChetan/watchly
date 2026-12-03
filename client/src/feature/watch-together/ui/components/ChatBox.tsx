@@ -1,13 +1,14 @@
-import {useEffect, useState, type JSX} from "react";
+import { useEffect, useState, type JSX } from "react";
 import Button from "../../../../shared/ui/components/Button";
-import {useSocket} from "../../hooks/useSocket";
+import { useSocket } from "../../hooks/useSocket";
+import RoomCodeBar from "./RoomCodeBar";
 
-type Prop={
-  onClose:()=>void
-  className:string
-}
+type Prop = {
+  onClose: () => void;
+  className: string;
+};
 
-const ChatBox = ({onClose, className}:Prop): JSX.Element => {
+const ChatBox = ({onClose, className}: Prop): JSX.Element => {
   const {socket, roomId, setRoomId} = useSocket();
   const [copied, setCopied] = useState(false);
   const [join, setJoin] = useState(false);
@@ -28,6 +29,7 @@ const ChatBox = ({onClose, className}:Prop): JSX.Element => {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+
   return (
     <aside
       aria-label="Chat"
@@ -44,10 +46,7 @@ const ChatBox = ({onClose, className}:Prop): JSX.Element => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            className="rounded-lg px-3 py-2"
-            onClick={handleCreateRoom}
-          >
+          <Button className="rounded-lg px-3 py-2" onClick={handleCreateRoom}>
             Create
           </Button>
           {!roomId && (
@@ -62,21 +61,7 @@ const ChatBox = ({onClose, className}:Prop): JSX.Element => {
       </div>
 
       {roomId && (
-        <div className="mx-4 mt-3 flex items-center justify-between rounded-xl border border-(--border) bg-(--bg) px-3 py-2">
-          <div className="min-w-0">
-            <p className="text-xs text-(--muted)">Room code</p>
-            <p className="truncate text-sm font-medium text-(--foreground)">
-              {roomId}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="ml-3 shrink-0 rounded-lg border border-(--border) px-3 py-1.5 text-xs font-medium text-(--foreground) transition hover:border-(--primary) hover:text-(--primary)"
-          >
-            {copied ? "Copied" : "Copy"}
-          </button>
-        </div>
+         <RoomCodeBar roomId={roomId} copied={copied} handleCopy={handleCopy}/>
       )}
 
       {join && (
@@ -86,9 +71,7 @@ const ChatBox = ({onClose, className}:Prop): JSX.Element => {
             className="min-w-0 flex-1 rounded-lg bg-transparent px-3 text-sm text-(--foreground) outline-none placeholder:text-(--muted)"
             placeholder="Enter room code"
           />
-          <Button className="shrink-0 rounded-lg px-3 py-2">
-            Join room
-          </Button>
+          <Button className="shrink-0 rounded-lg px-3 py-2">Join room</Button>
         </div>
       )}
 
