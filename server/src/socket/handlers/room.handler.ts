@@ -113,7 +113,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "roomId or requestId missing"});
           return;
         }
-
+console.log(roomId,requestId)
         const r = room.get(roomId);
         if (!r || r.hostId !== user._id.toString()) {
           socket.emit(ERROR, {message: "only the host can accept"});

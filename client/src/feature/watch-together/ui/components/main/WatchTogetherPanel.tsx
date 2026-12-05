@@ -1,11 +1,13 @@
-import {useState} from "react";
-import {useCreateRoom} from "../../../hooks/useCreateRoom";
+import { Fragment, useState } from "react";
+import { useAppSelector } from "../../../../../app/store/hooks/storeHookes";
+import { useCreateRoom } from "../../../hooks/useCreateRoom";
+import { useJoinRoom } from "../../../hooks/useJoinRoom";
+import type { JoinRequestedMember } from "../../../types/room.types";
 import JoinRoom from "../JoinRoom";
 import ReqBar from "../ReqBar";
 import RoomCodeBar from "../RoomCodeBar";
 import RoomActions from "./RoomActions";
 import RoomChat from "./RoomChat";
-import { useJoinRoom } from "../../../hooks/useJoinRoom";
 
 type Prop = {
   onClose: () => void;
@@ -17,17 +19,15 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
   const [isMessageBoxOpen, setIsMessageBoxOpen] = useState(false);
 
   const {roomId, handleCreateRoom} = useCreateRoom();
-  const {handleJoinRoom} = useJoinRoom();
- 
-  const handleCopy = async () => {
+  const {handleRoomJoinRequest, handleAccept} = useJoinRoom();
+  const {joinRequestedMember} = useAppSelector((s) => s.room);
+
+ const  handleCopy = async () => {
     if (!roomId) return;
     await navigator.clipboard.writeText(roomId);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
-
-   
-
   return (
     <aside
       aria-label="Chat"
@@ -53,12 +53,23 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
               copied={copied}
             />
             <div className=" h-[80%]  w-full flex flex-col items-center pt-2 px-5 gap-2 overflow-y-scroll">
-              <ReqBar />
+              {joinRequestedMember.length > 0 &&
+                joinRequestedMember.map((member: JoinRequestedMember) => {
+                  return (
+                    <Fragment key={member.requestId}>
+                      <ReqBar
+                        username={member.username}
+                        requestId={member.requestId}
+                        handleAccept={handleAccept}
+                      />
+                    </Fragment>
+                  );
+                })}
             </div>
           </div>
         ))}
 
-      {join && <JoinRoom onJoinRoom={handleJoinRoom} />}
+      {join && <JoinRoom onJoinRoom={handleRoomJoinRequest} />}
     </aside>
   );
 };
