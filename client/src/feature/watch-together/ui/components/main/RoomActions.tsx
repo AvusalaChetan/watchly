@@ -1,4 +1,5 @@
 import type {Dispatch, SetStateAction} from "react";
+import {LuX} from "react-icons/lu";
 import Button from "../../../../../shared/ui/components/Button";
 
 type RoomActionsProps = {
@@ -20,7 +21,7 @@ const RoomActions = ({
 }: RoomActionsProps) => {
   const showMessageBox = () => {
     setIsMessageBoxOpen((isOpen) => !isOpen);
-    setJoin(false)
+    setJoin(false);
   };
 
   return (
@@ -48,17 +49,17 @@ const RoomActions = ({
           </Button>
         )}
 
-        {(roomId || join) && (
+        {roomId && (
           <Button
-            className="rounded-lg bg-green-500 px-3 py-2 hover:bg-green-600"
+            className="rounded-lg bg-(--success) hover:bg-(--success-hover) px-3 py-2 capitalize"
             onClick={showMessageBox}
           >
-            message
+            chat room
           </Button>
         )}
 
         <Button variant="icon" onClick={onClose}>
-          x
+          <LuX />
         </Button>
       </div>
     </div>

@@ -54,7 +54,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     try {
       if (!data?.roomId) return;
       const {roomId} = data;
-
+      console.log("room joining request", roomId);
       const r = room.get(roomId);
       if (!r) {
         socket.emit(ERROR, {message: "room not found"});
@@ -83,14 +83,18 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         status: "pending",
       });
 
+      const populatedRequest = await userRequest.populate<{
+        user: {_id: string; username: string};
+      }>("user", "_id username");
+
       io.to("user:" + r.hostId.toString()).emit(ROOM_JOIN_RECEIVED, {
         userRequest: {
-          _id: userRequest.id,
-          roomId: userRequest.roomId,
-          user: userRequest.user,
-          status: userRequest.status,
-          createdAt: userRequest.createdAt.toISOString(),
-          updatedAt: userRequest.updatedAt.toISOString(),
+          _id: populatedRequest.id,
+          roomId: populatedRequest.roomId,
+          user: populatedRequest.user,
+          status: populatedRequest.status,
+          createdAt: populatedRequest.createdAt.toISOString(),
+          updatedAt: populatedRequest.updatedAt.toISOString(),
         },
       });
     } catch (error) {

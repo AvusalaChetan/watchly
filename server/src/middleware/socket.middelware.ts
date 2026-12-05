@@ -14,7 +14,6 @@ export const socketAuthenticated = async (
   try {
     const token = socket.handshake.auth?.token;
 
-    console.log(socket.handshake.auth.token);
     const {userId, role} = readAccessToken(token);
     const user = await userModel.findById(userId);
     if (!user) return;

@@ -32,7 +32,7 @@ const Header = ({onOpenChat}:PropType) => {
         </div>
 
         <Button className="capitalize" onClick={onOpenChat}>watch together</Button>
-        <Button className="bg-green-500 capitalize"> Join </Button>
+        {/* <Button className="bg-green-500 capitalize"> Join </Button> */}
 
         {searchVal && searchVal.trim() && (
           <div className="absolute left-0 right-0 top-full z-50 mt-2 h-fit  rounded-xl border border-white/10 bg-neutral-900 p-2 shadow-lg">

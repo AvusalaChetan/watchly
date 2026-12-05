@@ -10,6 +10,9 @@
   /* --primary: #e50914; */
   --primary: #ef233c;
   --primary-hover: #c20812;
+  --success:#4ade80;
+  --success-hover:#16a34a;
+
 }
 
 html,

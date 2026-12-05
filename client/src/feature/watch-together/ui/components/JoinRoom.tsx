@@ -1,4 +1,4 @@
-import {useState, type FormEvent} from "react";
+import { useState, type FormEvent } from "react";
 import Button from "../../../../shared/ui/components/Button";
 
 type JoinRoomProps = {
@@ -6,14 +6,11 @@ type JoinRoomProps = {
 };
 
 const JoinRoom = ({onJoinRoom}: JoinRoomProps) => {
-  
   const [roomCode, setRoomCode] = useState("");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedRoomCode = roomCode.trim().toLowerCase();
-
-    if (!/^[0-9a-f]{8}$/.test(normalizedRoomCode)) return;
     onJoinRoom(normalizedRoomCode);
   };
 
@@ -22,11 +19,8 @@ const JoinRoom = ({onJoinRoom}: JoinRoomProps) => {
       onSubmit={handleSubmit}
       className="mx-4 mt-3 flex gap-2 rounded-xl border border-(--border) bg-(--bg) p-2"
     >
-      <label htmlFor="room-code" className="sr-only">
-        Room code
-      </label>
       <input
-        id="room-code"
+        aria-label="Room code"
         type="text"
         autoComplete="off"
         maxLength={8}

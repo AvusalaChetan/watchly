@@ -1,9 +1,11 @@
 import {configureStore} from "@reduxjs/toolkit";
 import authReducer from "../../feature/auth/state/auth/authSlice";
+import roomIdRedcer from '../../feature/watch-together/state/socketSlice'
 
 export const store = configureStore({
   reducer: {
-    auth:authReducer
+    auth:authReducer,
+    room: roomIdRedcer
   },
 });
 

@@ -1,33 +1,24 @@
-import { useEffect, useState } from "react";
-import { useSocket } from "../../../hooks/useSocket";
+import {useState} from "react";
+import {useCreateRoom} from "../../../hooks/useCreateRoom";
 import JoinRoom from "../JoinRoom";
+import ReqBar from "../ReqBar";
 import RoomCodeBar from "../RoomCodeBar";
 import RoomActions from "./RoomActions";
+import RoomChat from "./RoomChat";
+import { useJoinRoom } from "../../../hooks/useJoinRoom";
 
 type Prop = {
   onClose: () => void;
   className: string;
 };
 const WatchTogetherPanel = ({onClose, className}: Prop) => {
-  const {socket, roomId, setRoomId} = useSocket();
   const [copied, setCopied] = useState(false);
   const [join, setJoin] = useState(false);
   const [isMessageBoxOpen, setIsMessageBoxOpen] = useState(false);
-   const handleCreateRoom = () => {
-    socket?.emit("room:create");
-  };
 
-   const handleJoinRoom = (requestedRoomId: string) => {
-     socket?.emit("room:join-request", {roomId: requestedRoomId});
-   };
-
-  useEffect(() => {
-    socket?.on("room:created", ({roomId}) => {
-      setRoomId(roomId);
-      console.log(roomId);
-    });
-  }, [socket, setRoomId]);
-
+  const {roomId, handleCreateRoom} = useCreateRoom();
+  const {handleJoinRoom} = useJoinRoom();
+ 
   const handleCopy = async () => {
     if (!roomId) return;
     await navigator.clipboard.writeText(roomId);
@@ -35,8 +26,7 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
     setTimeout(() => setCopied(false), 1500);
   };
 
-
-    console.log(roomId)
+   
 
   return (
     <aside
@@ -52,12 +42,23 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
         setIsMessageBoxOpen={setIsMessageBoxOpen}
       />
 
-      {roomId && (
-        <RoomCodeBar roomId={roomId} handleCopy={handleCopy} copied={copied} />
-      )}
-      {join && <JoinRoom onJoinRoom={handleJoinRoom} />}
+      {roomId &&
+        (isMessageBoxOpen ? (
+          <RoomChat />
+        ) : (
+          <div className=" h-full rounded-b-2xl ">
+            <RoomCodeBar
+              roomId={roomId}
+              handleCopy={handleCopy}
+              copied={copied}
+            />
+            <div className=" h-[80%]  w-full flex flex-col items-center pt-2 px-5 gap-2 overflow-y-scroll">
+              <ReqBar />
+            </div>
+          </div>
+        ))}
 
-      {roomId && isMessageBoxOpen && <>isMessageBoxOpen</>}
+      {join && <JoinRoom onJoinRoom={handleJoinRoom} />}
     </aside>
   );
 };
