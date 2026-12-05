@@ -21,7 +21,7 @@ function genRefreshToken({ userId, role }: TokenPayload) {
   const refreshToken = jwt.sign(
     { userId: userId, role: role },
     config.REFRESH_TOKEN_SECRET,
-    { expiresIn: "7Days" },
+    { expiresIn: "7d" },
   );
 
   return refreshToken;

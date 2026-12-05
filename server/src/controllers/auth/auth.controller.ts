@@ -7,53 +7,66 @@ import {
   readRefreshToken,
 } from "../../utils/auth.utils.js";
 import {tryCatch} from "../../utils/tryCatch.js";
+import type {UserDoc} from "../../types/user.types.js";
 
-const register = tryCatch(async (req: Request, res: Response) => {
-  const {username, email, password} = req.body;
+interface LoginBody {
+  username: string;
+  email: string;
+}
+interface registerBody extends LoginBody {
+  password: string;
+}
 
-  const userExist = await userModel.findOne({email});
+const register = tryCatch(
+  async (req: Request<{}, {}, registerBody>, res: Response) => {
+    const {username, email, password} = req.body;
 
-  if (userExist) {
-    return res.status(409).json({
-      success: false,
-      message: "user already exist with that email",
-      errors: [{field: "email", message: "user alredy exist with that email"}],
+    const userExist = await userModel.findOne({email});
+
+    if (userExist) {
+      return res.status(409).json({
+        success: false,
+        message: "user already exist with that email",
+        errors: [
+          {field: "email", message: "user alredy exist with that email"},
+        ],
+      });
+    }
+
+    const user: UserDoc = await userModel.create({
+      username,
+      email,
+      passwordHash: await bcrypt.hash(password, 12),
     });
-  }
 
-  const user = await userModel.create({
-    username,
-    email,
-    passwordHash: await bcrypt.hash(password, 12),
-  });
+    const accessToken = genAccessToken({userId: user.id, role: user.role});
+    const refreshToken = genRefreshToken({userId: user.id, role: user.role});
 
-  const accessToken = genAccessToken({userId: user.id, role: user.role});
-  const refreshToken = genRefreshToken({userId: user.id, role: user.role});
+    user.refreshToken = refreshToken;
+    await user.save();
 
-  user.refreshToken = refreshToken;
-  await user.save();
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      // secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
-
-  res.status(201).json({
-    success: true,
-    message: `account is successfully created with this name ${username} and email ${email} `,
-    data: {
-      user: {
-        name: user.username,
-        email: user.email,
-        role: user.role,
-        id: user._id,
+    res.status(201).json({
+      success: true,
+      message: `account is successfully created with this name ${username} and email ${email} `,
+      data: {
+        user: {
+          name: user.username,
+          email: user.email,
+          role: user.role,
+          id: user._id,
+        },
+        accessToken,
       },
-      accessToken,
-    },
-  });
-});
+    });
+  },
+);
 
 const login = tryCatch(async (req: Request, res: Response) => {
   const {email, password} = req.body;
@@ -180,7 +193,7 @@ const refreshToken = tryCatch(async (req: Request, res: Response) => {
 
   res.cookie("refreshToken", newRefreshToken, {
     httpOnly: true,
-    sameSite: true,
+    sameSite: "strict",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -191,7 +204,7 @@ const refreshToken = tryCatch(async (req: Request, res: Response) => {
         email: user.email,
         name: user.username,
         id: user._id,
-        role:user.role
+        role: user.role,
       },
       accessToken,
     },

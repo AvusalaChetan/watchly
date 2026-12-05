@@ -2,9 +2,10 @@ import type {NextFunction, Request, Response} from "express";
 import jwt from "jsonwebtoken";
 import {readAccessToken} from "../utils/auth.utils.js";
 import {tryCatch} from "../utils/tryCatch.js";
+import type { User, UserDoc } from "../types/user.types.js";
 
 export const authenticated = tryCatch(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request<{},{},User>, res: Response, next: NextFunction) => {
     const authorization = req.headers.authorization;
     const [scheme, accessToken] = authorization?.split(" ") ?? [];
 
