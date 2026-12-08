@@ -32,10 +32,10 @@ const socketSlice = createSlice({
 
     removeJoinRequestMember: (
       state,
-      action: PayloadAction<Pick<JoinRequestedMember, "requestId">>,
+      action: PayloadAction<Pick<JoinRequestedMember, "requesterId">>,
     ) => {
       state.joinRequestedMember = state.joinRequestedMember.filter(
-        (m) => m.requestId !== action.payload.requestId,
+        (m) => m.requesterId !== action.payload.requesterId,
       );
     },
   },

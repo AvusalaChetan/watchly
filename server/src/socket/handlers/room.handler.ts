@@ -45,8 +45,8 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     socket.join(roomId);
     socket.emit(ROOM_CREATED, {
       roomId,
-      host: user.username,
-      members: [user.username],
+      host: user.username.trim(),
+      members: [{id:user._id, name:user.username.trim()}],
     });
   });
 

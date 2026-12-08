@@ -1,10 +1,10 @@
 export type JoinRequestedMember = {
-  requestId: string;
+  requesterId: string;
   username: string;
 };
 
 export type member = {
-  requestId: string;
+  id: string;
   username: string;
 };
 
