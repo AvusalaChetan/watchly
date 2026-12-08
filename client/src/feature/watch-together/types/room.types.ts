@@ -3,10 +3,14 @@ export type JoinRequestedMember = {
   username: string;
 };
 
+export type member = {
+  requestId: string;
+  username: string;
+};
+
 export type Room = {
   roomId: string | null;
   host: string | null;
-  members: string[];
+  members: member[];
   joinRequestedMember: JoinRequestedMember[];
-  
 };

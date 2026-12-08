@@ -19,7 +19,8 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
   const [isMessageBoxOpen, setIsMessageBoxOpen] = useState(false);
 
   const {roomId, handleCreateRoom} = useCreateRoom();
-  const {handleRoomJoinRequest, handleAccept} = useJoinRoom();
+  const {handleRoomJoinRequest, handleAccept,handleReject} = useJoinRoom();
+  
   const {joinRequestedMember} = useAppSelector((s) => s.room);
 
  const  handleCopy = async () => {
@@ -61,6 +62,7 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
                         username={member.username}
                         requestId={member.requestId}
                         handleAccept={handleAccept}
+                        handleReject={handleReject}
                       />
                     </Fragment>
                   );

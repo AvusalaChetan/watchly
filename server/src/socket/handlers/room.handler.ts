@@ -6,7 +6,7 @@ import {
   ROOM_CLOSED,
   ROOM_CREATE,
   ROOM_CREATED,
-  ROOM_JOIN_ACCEPTE,
+  ROOM_JOIN_ACCEPT,
   ROOM_JOIN_ACCEPTED,
   ROOM_JOIN_RECEIVED,
   ROOM_JOIN_REJECTE,
@@ -54,7 +54,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     try {
       if (!data?.roomId) return;
       const {roomId} = data;
-      console.log("room joining request", roomId);
+      console.log("room joining request");
       const r = room.get(roomId);
       if (!r) {
         socket.emit(ERROR, {message: "room not found"});
@@ -104,7 +104,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
   });
 
   socket.on(
-    ROOM_JOIN_ACCEPTE,
+    ROOM_JOIN_ACCEPT,
     async (data: {roomId: string; requestId: string}) => {
       try {
         const {roomId, requestId} = data;
@@ -113,13 +113,15 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "roomId or requestId missing"});
           return;
         }
-console.log(roomId,requestId)
+        console.log("reques is accepted");
+        
         const r = room.get(roomId);
         if (!r || r.hostId !== user._id.toString()) {
           socket.emit(ERROR, {message: "only the host can accept"});
           return;
         }
-
+        
+        console.log("members",r.members)
         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
         }>("user", "_id username email");
@@ -141,6 +143,8 @@ console.log(roomId,requestId)
         if (!r.members.includes(requesterId)) {
           r.members.push(requesterId);
         }
+
+ 
         io.in("user:" + requesterId).socketsJoin(roomId);
         const pbState = playbackStates.get(roomId);
 

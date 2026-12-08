@@ -4,12 +4,17 @@ import {
   useAppSelector,
 } from "../../../app/store/hooks/storeHookes";
 import {
-  ROOM_JOIN_ACCEPTE,
+  ROOM_JOIN_ACCEPT,
   ROOM_JOIN_ACCEPTED,
   ROOM_JOIN_RECEIVED,
+  ROOM_JOIN_REJECTE,
   ROOM_JOIN_REQUEST,
 } from "../events";
-import {addJoinRequestedMember} from "../state/socketSlice";
+import {
+  addJoinRequestedMember,
+  addMembers,
+  removeJoinRequestMember,
+} from "../state/socketSlice";
 import {useSocket} from "./useSocket";
 
 type JoinRequestReceived = {
@@ -22,8 +27,9 @@ type JoinRequestReceived = {
 export const useJoinRoom = () => {
   const {socket} = useSocket();
   const dispatch = useAppDispatch();
-  const {roomId} = useAppSelector((s) => s.room);
+  const {roomId, joinRequestedMember} = useAppSelector((s) => s.room);
 
+  console.log(joinRequestedMember);
   useEffect(() => {
     const handleJoinReceived = (data: JoinRequestReceived) => {
       console.log("joined data =>", data);
@@ -52,9 +58,21 @@ export const useJoinRoom = () => {
   };
 
   const handleAccept = (requestId: string) => {
-    console.log("accepted", requestId);
-    socket?.emit(ROOM_JOIN_ACCEPTE, {roomId, requestId});
+    const member = joinRequestedMember.find((m) => m.requestId === requestId);
+    if (!member) return;
+
+    socket?.emit(ROOM_JOIN_ACCEPT, {roomId, requestId});
+    dispatch(addMembers({requestId, username: member.username}));
+    dispatch(removeJoinRequestMember({requestId}));
   };
 
-  return {handleRoomJoinRequest, handleAccept};
+  const handleReject = (requestId: string) => {
+    const member = joinRequestedMember.find((m) => m.requestId === requestId);
+    if (!member) return;
+
+    socket?.emit(ROOM_JOIN_REJECTE, {roomId, requestId});
+    dispatch(removeJoinRequestMember({requestId}));
+  };
+
+  return {handleRoomJoinRequest, handleAccept, handleReject};
 };

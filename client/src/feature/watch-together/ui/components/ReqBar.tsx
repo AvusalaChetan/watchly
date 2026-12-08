@@ -4,10 +4,15 @@ type PropType = {
   username: string;
   requestId: string;
   handleAccept: (requestId: string) => void;
+  handleReject: (requestId: string) => void;
 };
 
-
-const ReqBar = ({username, requestId, handleAccept}: PropType) => {
+const ReqBar = ({
+  username,
+  requestId,
+  handleAccept,
+  handleReject,
+}: PropType) => {
   return (
     <div className="rounded-lg border-(--muted) flex items-center justify-between border px-4 py-2 w-full mx-auto">
       <p>{username}</p>
@@ -18,7 +23,7 @@ const ReqBar = ({username, requestId, handleAccept}: PropType) => {
         >
           Accept
         </Button>
-        <Button>Reject</Button>
+        <Button onClick={() => handleReject(requestId)}>Reject</Button>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import type { Room } from "../types/room.types";
 
 export const useCreateRoom = () => {
   const {socket, roomId,members} = useSocket();
-console.log(members)
+console.log("members",members)
   const dispatch = useAppDispatch();
 
   useEffect(() => {
