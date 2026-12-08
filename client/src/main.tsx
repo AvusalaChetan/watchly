@@ -7,6 +7,7 @@ import {ToastContainer} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import 'react-loading-skeleton/dist/skeleton.css'
+import '@videojs/react/video/skin.css'; 
 
 
 export const queryClient = new QueryClient();

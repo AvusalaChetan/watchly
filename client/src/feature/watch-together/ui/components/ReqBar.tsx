@@ -2,14 +2,14 @@ import Button from "../../../../shared/ui/components/Button";
 
 type PropType = {
   username: string;
-  requestId: string;
+  requesterId: string;
   handleAccept: (requestId: string) => void;
   handleReject: (requestId: string) => void;
 };
 
 const ReqBar = ({
   username,
-  requestId,
+  requesterId,
   handleAccept,
   handleReject,
 }: PropType) => {
@@ -19,11 +19,11 @@ const ReqBar = ({
       <div className="flex gap-4">
         <Button
           className="bg-(--success) hover:bg-(--success-hover)"
-          onClick={() => handleAccept(requestId)}
+          onClick={() => handleAccept(requesterId)}
         >
           Accept
         </Button>
-        <Button onClick={() => handleReject(requestId)}>Reject</Button>
+        <Button onClick={() => handleReject(requesterId)}>Reject</Button>
       </div>
     </div>
   );
