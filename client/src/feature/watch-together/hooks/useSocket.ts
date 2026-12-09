@@ -12,10 +12,12 @@ export const useSocket = () => {
   const {accessToken} = useAppSelector((s) => s.auth);
   const {roomId, host, members} = useAppSelector((s) => s.room);
   const dispatch = useAppDispatch();
+console.log("members", members);
   useEffect(() => {
     const socket = io(import.meta.env.VITE_SOCKET_URL, {
       auth: {token: accessToken, roomId},
     });
+    
     socket.connect();
     setSocket(socket);
     if (roomId) sessionStorage.setItem("roomId", roomId);

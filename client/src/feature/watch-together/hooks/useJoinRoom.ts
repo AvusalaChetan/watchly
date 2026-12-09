@@ -9,11 +9,15 @@ import {
   ROOM_JOIN_RECEIVED,
   ROOM_JOIN_REJECTE,
   ROOM_JOIN_REQUEST,
+  ROOM_LEAVE,
+  ROOM_CLOSED,
 } from "../events";
 import {
   addJoinRequestedMember,
   addMembers,
   removeJoinRequestMember,
+  clearRoom,
+  setRoom,
 } from "../state/socketSlice";
 import {useSocket} from "./useSocket";
 import { toast } from "react-toastify";
@@ -35,6 +39,7 @@ export const useJoinRoom = () => {
   const {roomId, joinRequestedMember} = useAppSelector((s) => s.room);
 
   console.log("join request member",joinRequestedMember); 
+
   useEffect(() => {
     const handleJoinReceived = (data: JoinRequestReceived) => {
       console.log("joined data =>", data);
@@ -49,16 +54,37 @@ export const useJoinRoom = () => {
         }),
       );
     };
+    const handleRoomClosed = () => {
+      dispatch(clearRoom());
+    };
+    const handleRoomLeave = (data: {message: string}) => {
+      toast.info(data.message);
+    };
 
     socket?.on(ROOM_JOIN_RECEIVED, handleJoinReceived);
+    socket?.on(ROOM_CLOSED, handleRoomClosed);
+    socket?.on(ROOM_LEAVE, handleRoomLeave);
 
     socket?.on(ROOM_JOIN_ACCEPTED, (data: unknown) => {
-      console.log(data);
+      if (
+        typeof data === "object" &&
+        data !== null &&
+        "roomId" in data &&
+        typeof data.roomId === "string"
+      ) {
+        dispatch(setRoom({
+          roomId: data.roomId,
+          host: null,
+          members: [],
+        }));
+      }
     });
 
     return () => {
       socket?.off(ROOM_JOIN_RECEIVED, handleJoinReceived);
       socket?.off(ROOM_JOIN_ACCEPTED);
+      socket?.off(ROOM_CLOSED, handleRoomClosed);
+      socket?.off(ROOM_LEAVE, handleRoomLeave);
     };
   }, [socket, dispatch]);
 
@@ -86,5 +112,12 @@ export const useJoinRoom = () => {
     dispatch(removeJoinRequestMember({id: requestId}));
   };
 
-  return {handleRoomJoinRequest, handleAccept, handleReject};
+  const handleLeaveRoom = () => {
+    if (!roomId) return;
+    socket?.emit(ROOM_LEAVE, {roomId});
+    console.log('room leved')
+    dispatch(clearRoom());
+  };
+
+  return {handleRoomJoinRequest, handleAccept, handleReject, handleLeaveRoom};
 };

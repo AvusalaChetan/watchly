@@ -1,8 +1,8 @@
-import { Fragment, useState } from "react";
-import { useAppSelector } from "../../../../../app/store/hooks/storeHookes";
-import { useCreateRoom } from "../../../hooks/useCreateRoom";
-import { useJoinRoom } from "../../../hooks/useJoinRoom";
-import type { JoinRequestedMember } from "../../../types/room.types";
+import {Fragment, useState} from "react";
+import {useAppSelector} from "../../../../../app/store/hooks/storeHookes";
+import {useCreateRoom} from "../../../hooks/useCreateRoom";
+import {useJoinRoom} from "../../../hooks/useJoinRoom";
+import type {JoinRequestedMember} from "../../../types/room.types";
 import JoinRoom from "../JoinRoom";
 import ReqBar from "../ReqBar";
 import RoomCodeBar from "../RoomCodeBar";
@@ -19,16 +19,22 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
   const [isMessageBoxOpen, setIsMessageBoxOpen] = useState(false);
 
   const {roomId, handleCreateRoom} = useCreateRoom();
-  const {handleRoomJoinRequest, handleAccept,handleReject} = useJoinRoom();
-  
+  const {
+    handleRoomJoinRequest,
+    handleAccept,
+    handleReject,
+    handleLeaveRoom,
+  } = useJoinRoom();
+
   const {joinRequestedMember} = useAppSelector((s) => s.room);
 
- const  handleCopy = async () => {
+  const handleCopy = async () => {
     if (!roomId) return;
     await navigator.clipboard.writeText(roomId);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+  
   return (
     <aside
       aria-label="Chat"
@@ -37,15 +43,19 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
       <RoomActions
         setJoin={setJoin}
         handleCreateRoom={handleCreateRoom}
+        handleLeaveRoom={handleLeaveRoom}
         roomId={roomId}
         onClose={onClose}
         join={join}
+        isMessageBoxOpen={isMessageBoxOpen}
         setIsMessageBoxOpen={setIsMessageBoxOpen}
       />
 
       {roomId &&
         (isMessageBoxOpen ? (
-          <RoomChat />
+          <div className="w-full h-full">
+            <RoomChat />
+          </div>
         ) : (
           <div className=" h-full rounded-b-2xl ">
             <RoomCodeBar

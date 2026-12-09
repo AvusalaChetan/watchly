@@ -35,6 +35,13 @@ const socketSlice = createSlice({
     ) => {
       state.joinRequestedMember = action.payload;
     },
+    clearRoom: (state) => {
+      state.roomId = null;
+      state.host = null;
+      state.members = [];
+      state.joinRequestedMember = [];
+      sessionStorage.removeItem("roomId");
+    },
     removeJoinRequestMember: (
       state,
       action: PayloadAction<Pick<JoinRequestedMember, "id">>,
@@ -51,6 +58,7 @@ export const {
   addMembers,
   addJoinRequestedMember,
   removeJoinRequestMember,
-  setJoinRequests
+  setJoinRequests,
+  clearRoom,
 } = socketSlice.actions;
 export default socketSlice.reducer;

@@ -152,7 +152,11 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         const pbState = playbackStates.get(roomId);
 
         if (pbState) {
-          io.to("user:" + requesterId).emit(ROOM_JOIN_ACCEPTED, pbState);
+          io.to("user:" + requesterId).emit(ROOM_JOIN_ACCEPTED, {
+            roomId,
+            message: "Playback state",
+            pbState,
+          });
         }
 
         io.to(roomId).emit(ROOM_JOIN_ACCEPTED, {
@@ -247,9 +251,10 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
       io.in("user:" + userId).socketsLeave(roomId);
 
-      io.to(roomId).emit("ROOM_LEAVE", {
+      io.to(roomId).emit(ROOM_LEAVE, {
         message: `${user.username} has left the room`,
       });
+      
     } catch (error) {
       console.error("ROOM_LEAVE failed", error);
       socket.emit(ERROR, {message: "something went wrong"});

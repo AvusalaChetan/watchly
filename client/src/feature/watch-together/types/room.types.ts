@@ -10,6 +10,7 @@ export type JoinRequestedMember = {
 export type member = {
   id: string;
   username: string;
+  // host?:
 };
 
 export type Room = {

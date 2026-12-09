@@ -12,7 +12,7 @@ export const useCreateRoom = () => {
 
   useEffect(() => {
     socket?.on(ROOM_CREATED, (data: Room) => {
-      console.log(data);
+      console.log("room created",data);
       dispatch(setRoom(data));
     });
   }, [socket, dispatch]);
