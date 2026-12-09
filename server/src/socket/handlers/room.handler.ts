@@ -45,8 +45,8 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     socket.join(roomId);
     socket.emit(ROOM_CREATED, {
       roomId,
-      host: user.username.trim(),
-      members: [{id:user._id, name:user.username.trim()}],
+      host: {id: user._id.toString(), username: user.username.trim()},
+      members: [{id: user._id.toString(), username: user.username.trim()}],
     });
   });
 
@@ -89,9 +89,12 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
       io.to("user:" + r.hostId.toString()).emit(ROOM_JOIN_RECEIVED, {
         userRequest: {
-          _id: populatedRequest.id,
+          id: populatedRequest.id,
           roomId: populatedRequest.roomId,
-          user: populatedRequest.user,
+          user: {
+            id: populatedRequest.user._id.toString(),
+            username: populatedRequest.user.username,
+          },
           status: populatedRequest.status,
           createdAt: populatedRequest.createdAt.toISOString(),
           updatedAt: populatedRequest.updatedAt.toISOString(),

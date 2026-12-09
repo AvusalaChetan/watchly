@@ -17,7 +17,7 @@ export function handleChatMessage(io: Server, socket: Socket) {
     }
     const r = room.get(roomId);
 
-    if (!socket.rooms.has(roomId) || !r?.members.includes(user._id)) {
+    if (!socket.rooms.has(roomId) || !r?.members.includes(user._id.toString())) {
       socket.emit(ERROR, {message: "you are not a member of this room"});
       return;
     }

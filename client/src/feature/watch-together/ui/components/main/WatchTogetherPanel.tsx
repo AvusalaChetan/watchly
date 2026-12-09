@@ -57,10 +57,10 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
               {joinRequestedMember.length > 0 &&
                 joinRequestedMember.map((member: JoinRequestedMember) => {
                   return (
-                    <Fragment key={member.requesterId}>
+                    <Fragment key={member.id}>
                       <ReqBar
-                        username={member.username}
-                        requesterId={member.requesterId}
+                        username={member.user.username}
+                        requestId={member.id}
                         handleAccept={handleAccept}
                         handleReject={handleReject}
                       />

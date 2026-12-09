@@ -20,8 +20,12 @@ import { toast } from "react-toastify";
 
 type JoinRequestReceived = {
   userRequest: {
-    _id: string;
-    user: {username: string};
+    id: string;
+    roomId: string;
+    user: {id: string; username: string};
+    status: "pending" | "accepted" | "rejected";
+    createdAt: string;
+    updatedAt: string;
   };
 };
 
@@ -36,8 +40,12 @@ export const useJoinRoom = () => {
       console.log("joined data =>", data);
       dispatch(
         addJoinRequestedMember({
-         requesterId: data.userRequest._id,
-          username: data.userRequest.user.username,
+          id: data.userRequest.id,
+          roomId: data.userRequest.roomId,
+          user: data.userRequest.user,
+          status: data.userRequest.status,
+          createdAt: data.userRequest.createdAt,
+          updatedAt: data.userRequest.updatedAt,
         }),
       );
     };
@@ -59,23 +67,23 @@ export const useJoinRoom = () => {
   };
 
   const handleAccept = (requestId: string) => {
-    const member = joinRequestedMember.find((m) => m.requesterId === requestId);
+    const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) {
       toast.info(`alredy join in the room ${roomId}`)
       return
     };
 
     socket?.emit(ROOM_JOIN_ACCEPT, {roomId, requestId});
-    dispatch(addMembers({id:requestId, username: member.username}));
-    dispatch(removeJoinRequestMember({requesterId:requestId}));
+    dispatch(addMembers(member.user));
+    dispatch(removeJoinRequestMember({id: requestId}));
   };
 
   const handleReject = (requestId: string) => {
-    const member = joinRequestedMember.find((m) => m.requesterId === requestId);
+    const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) return;
 
     socket?.emit(ROOM_JOIN_REJECTE, {roomId, requestId});
-    dispatch(removeJoinRequestMember({requesterId:requestId}));
+    dispatch(removeJoinRequestMember({id: requestId}));
   };
 
   return {handleRoomJoinRequest, handleAccept, handleReject};

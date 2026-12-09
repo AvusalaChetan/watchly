@@ -1,8 +1,8 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { JoinRequestedMember, member, Room } from "../types/room.types";
+import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
+import type {JoinRequestedMember, member, Room} from "../types/room.types";
 
 const initialState: Room = {
-  roomId: null,
+  roomId: sessionStorage.getItem("roomId") ?? null,
   host: null,
   members: [],
   joinRequestedMember: [],
@@ -29,13 +29,18 @@ const socketSlice = createSlice({
     ) => {
       state.joinRequestedMember.push(action.payload);
     },
-
+    setJoinRequests: (
+      state,
+      action: PayloadAction<JoinRequestedMember[]>,
+    ) => {
+      state.joinRequestedMember = action.payload;
+    },
     removeJoinRequestMember: (
       state,
-      action: PayloadAction<Pick<JoinRequestedMember, "requesterId">>,
+      action: PayloadAction<Pick<JoinRequestedMember, "id">>,
     ) => {
       state.joinRequestedMember = state.joinRequestedMember.filter(
-        (m) => m.requesterId !== action.payload.requesterId,
+        (m) => m.id !== action.payload.id,
       );
     },
   },
@@ -45,6 +50,7 @@ export const {
   setRoom,
   addMembers,
   addJoinRequestedMember,
-  removeJoinRequestMember
+  removeJoinRequestMember,
+  setJoinRequests
 } = socketSlice.actions;
 export default socketSlice.reducer;

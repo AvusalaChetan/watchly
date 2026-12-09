@@ -2,9 +2,12 @@ import type { PlaybackState } from "./state.types.js";
 
  
 export type UserRequest = {
-  _id: string;
+  id: string;
   roomId: string;
-  userId: string;
+  user: {
+    id: string;
+    username: string;
+  };
   status: "pending" | "accepted" | "rejected";
   createdAt: string;
   updatedAt: string;

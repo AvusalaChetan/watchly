@@ -1,6 +1,10 @@
 export type JoinRequestedMember = {
-  requesterId: string;
-  username: string;
+  id: string;
+  roomId: string;
+  user: member;
+  status: "pending" | "accepted" | "rejected";
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type member = {
@@ -9,8 +13,8 @@ export type member = {
 };
 
 export type Room = {
-  roomId: string | null;
-  host: string | null;
+  roomId: string|null;
+  host: member | null;
   members: member[];
   joinRequestedMember: JoinRequestedMember[];
 };
