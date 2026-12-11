@@ -50,7 +50,7 @@ const Message = ({name, message, createdAt, isHost, isOwn}: MessageProps) => {
             <span className="text-xs font-semibold text-purple-400">@host</span>
           )}
         </div>
-        <p className="break-words text-(--foreground)">{message}</p>
+        <p className="wrap-break-word text-(--foreground)">{message}</p>
         <span className="block text-right text-[10px] text-(--muted)">
           {time}
         </span>

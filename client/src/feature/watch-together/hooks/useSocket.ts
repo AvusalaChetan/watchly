@@ -12,8 +12,7 @@ export const useSocket = () => {
   const {accessToken} = useAppSelector((s) => s.auth);
   const {roomId, host, members} = useAppSelector((s) => s.room);
   const dispatch = useAppDispatch();
-console.log("members", members);
-  useEffect(() => {
+   useEffect(() => {
     const socket = io(import.meta.env.VITE_SOCKET_URL, {
       auth: {token: accessToken, roomId},
     });
@@ -23,8 +22,7 @@ console.log("members", members);
     if (roomId) sessionStorage.setItem("roomId", roomId);
 
     socket.on(JOIN_REQUESTS_SYNC, (list) => {
-      console.log(list)
-     dispatch(setJoinRequests(list))
+      dispatch(setJoinRequests(list))
     });
 
     return () => {

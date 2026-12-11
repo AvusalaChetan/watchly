@@ -53,7 +53,7 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
 
       {roomId &&
         (isMessageBoxOpen ? (
-          <div className="w-full h-full">
+          <div className="flex min-h-0 w-full flex-1 flex-col">
             <RoomChat />
           </div>
         ) : (

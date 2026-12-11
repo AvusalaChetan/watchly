@@ -124,7 +124,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           return;
         }
         
-        console.log("members",r.members)
+        console.log("members ==>",r.members)
         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
         }>("user", "_id username email");

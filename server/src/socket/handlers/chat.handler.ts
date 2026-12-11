@@ -16,8 +16,12 @@ export function handleChatMessage(io: Server, socket: Socket) {
       return;
     }
     const r = room.get(roomId);
-
-    if (!socket.rooms.has(roomId) || !r?.members.includes(user._id.toString())) {
+    console.log(roomId, "message ==> ", message);
+    console.log()
+    if (
+      !socket.rooms.has(roomId) ||
+      !r?.members.includes(user._id.toString())
+    ) {
       socket.emit(ERROR, {message: "you are not a member of this room"});
       return;
     }
@@ -29,12 +33,12 @@ export function handleChatMessage(io: Server, socket: Socket) {
       return;
     }
 
+    console.log("mgs woring");
     io.to(roomId).emit(MESSAGE, {
-      data: {
-        user: {username: user.username, id: user._id.toString()},
-        message: message.trim(),
-        createdAt: Date.now(),
-      },
+      user: {username: user.username, id: user._id.toString()},
+      hostId:r.hostId,
+      message: message.trim(),
+      createdAt: Date.now(),
       roomId,
     });
   });

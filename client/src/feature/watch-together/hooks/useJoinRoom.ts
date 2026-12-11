@@ -1,26 +1,26 @@
 import {useEffect} from "react";
+import {toast} from "react-toastify";
 import {
   useAppDispatch,
   useAppSelector,
 } from "../../../app/store/hooks/storeHookes";
 import {
+  ROOM_CLOSED,
   ROOM_JOIN_ACCEPT,
   ROOM_JOIN_ACCEPTED,
   ROOM_JOIN_RECEIVED,
   ROOM_JOIN_REJECTE,
   ROOM_JOIN_REQUEST,
   ROOM_LEAVE,
-  ROOM_CLOSED,
 } from "../events";
 import {
   addJoinRequestedMember,
   addMembers,
-  removeJoinRequestMember,
   clearRoom,
+  removeJoinRequestMember,
   setRoom,
 } from "../state/socketSlice";
 import {useSocket} from "./useSocket";
-import { toast } from "react-toastify";
 
 type JoinRequestReceived = {
   userRequest: {
@@ -38,11 +38,8 @@ export const useJoinRoom = () => {
   const dispatch = useAppDispatch();
   const {roomId, joinRequestedMember} = useAppSelector((s) => s.room);
 
-  console.log("join request member",joinRequestedMember); 
-
   useEffect(() => {
     const handleJoinReceived = (data: JoinRequestReceived) => {
-      console.log("joined data =>", data);
       dispatch(
         addJoinRequestedMember({
           id: data.userRequest.id,
@@ -72,11 +69,13 @@ export const useJoinRoom = () => {
         "roomId" in data &&
         typeof data.roomId === "string"
       ) {
-        dispatch(setRoom({
-          roomId: data.roomId,
-          host: null,
-          members: [],
-        }));
+        dispatch(
+          setRoom({
+            roomId: data.roomId,
+            host: null,
+            members: [],
+          }),
+        );
       }
     });
 
@@ -95,9 +94,9 @@ export const useJoinRoom = () => {
   const handleAccept = (requestId: string) => {
     const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) {
-      toast.info(`alredy join in the room ${roomId}`)
-      return
-    };
+      toast.info("You've already joined this room.");
+      return;
+    }
 
     socket?.emit(ROOM_JOIN_ACCEPT, {roomId, requestId});
     dispatch(addMembers(member.user));
@@ -115,7 +114,7 @@ export const useJoinRoom = () => {
   const handleLeaveRoom = () => {
     if (!roomId) return;
     socket?.emit(ROOM_LEAVE, {roomId});
-    console.log('room leved')
+
     dispatch(clearRoom());
   };
 
