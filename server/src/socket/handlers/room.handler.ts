@@ -117,14 +117,14 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           return;
         }
         console.log("reques is accepted");
-        
+
         const r = room.get(roomId);
         if (!r || r.hostId !== user._id.toString()) {
           socket.emit(ERROR, {message: "only the host can accept"});
           return;
         }
-        
-        console.log("members ==>",r.members)
+
+        console.log("members ==>", r.members);
         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
         }>("user", "_id username email");
@@ -147,7 +147,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           r.members.push(requesterId);
         }
 
- 
         io.in("user:" + requesterId).socketsJoin(roomId);
         const pbState = playbackStates.get(roomId);
 
@@ -223,11 +222,11 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       }
 
       const r = room.get(roomId);
-      console.log(ROOM_LEAVE, {roomId, r, userEmail: user.email});
       if (!r) {
         socket.emit(ERROR, {message: "room not found"});
         return;
       }
+      console.log(ROOM_LEAVE, {roomId, r, userEmail: user.email});
 
       if (!r.members.includes(userId)) {
         socket.emit(ERROR, {message: "you are not in this room"});
@@ -254,7 +253,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       io.to(roomId).emit(ROOM_LEAVE, {
         message: `${user.username} has left the room`,
       });
-      
     } catch (error) {
       console.error("ROOM_LEAVE failed", error);
       socket.emit(ERROR, {message: "something went wrong"});

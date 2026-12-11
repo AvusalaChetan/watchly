@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAppSelector } from "../../../../../app/store/hooks/storeHookes";
 import { useCreateRoom } from "../../../hooks/useCreateRoom";
-import { useRoomActions } from "../../../hooks/useJoinRoom";
+import { useRoomActions } from "../../../hooks/useRoomActions";
 import type { JoinRequestedMember } from "../../../types/room.types";
 import JoinRoom from "../JoinRoom";
 import ReqBar from "../ReqBar";
