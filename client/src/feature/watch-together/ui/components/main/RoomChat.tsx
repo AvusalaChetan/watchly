@@ -7,7 +7,7 @@ import {useMessage} from "../../../hooks/useMessage";
 import Message from "../Message";
 
 const RoomChat = () => {
-  // const {host} = useAppSelector((s) => s.room);
+ 
   const user = useAppSelector((s) => s.auth.user);
   const {messages, handleMessage, setInpMsg, inpMsg} = useMessage();
   const messagesContainerRef = useRef<HTMLDivElement>(null);

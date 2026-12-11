@@ -33,7 +33,7 @@ type JoinRequestReceived = {
   };
 };
 
-export const useJoinRoom = () => {
+export const useRoomActions = () => {
   const {socket} = useSocket();
   const dispatch = useAppDispatch();
   const {roomId, joinRequestedMember} = useAppSelector((s) => s.room);
@@ -118,5 +118,10 @@ export const useJoinRoom = () => {
     dispatch(clearRoom());
   };
 
-  return {handleRoomJoinRequest, handleAccept, handleReject, handleLeaveRoom};
+  return {
+    requestToJoinRoom: handleRoomJoinRequest,
+    acceptJoinRequest: handleAccept,
+    rejectJoinRequest: handleReject,
+    leaveRoom: handleLeaveRoom,
+  };
 };

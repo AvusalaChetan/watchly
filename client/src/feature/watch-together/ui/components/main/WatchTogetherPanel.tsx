@@ -1,8 +1,8 @@
-import {Fragment, useState} from "react";
-import {useAppSelector} from "../../../../../app/store/hooks/storeHookes";
-import {useCreateRoom} from "../../../hooks/useCreateRoom";
-import {useJoinRoom} from "../../../hooks/useJoinRoom";
-import type {JoinRequestedMember} from "../../../types/room.types";
+import { useState } from "react";
+import { useAppSelector } from "../../../../../app/store/hooks/storeHookes";
+import { useCreateRoom } from "../../../hooks/useCreateRoom";
+import { useRoomActions } from "../../../hooks/useJoinRoom";
+import type { JoinRequestedMember } from "../../../types/room.types";
 import JoinRoom from "../JoinRoom";
 import ReqBar from "../ReqBar";
 import RoomCodeBar from "../RoomCodeBar";
@@ -20,11 +20,11 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
 
   const {roomId, handleCreateRoom} = useCreateRoom();
   const {
-    handleRoomJoinRequest,
-    handleAccept,
-    handleReject,
-    handleLeaveRoom,
-  } = useJoinRoom();
+    requestToJoinRoom,
+    acceptJoinRequest,
+    rejectJoinRequest,
+    leaveRoom,
+  } = useRoomActions();
 
   const {joinRequestedMember} = useAppSelector((s) => s.room);
 
@@ -43,7 +43,7 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
       <RoomActions
         setJoin={setJoin}
         handleCreateRoom={handleCreateRoom}
-        handleLeaveRoom={handleLeaveRoom}
+        handleLeaveRoom={leaveRoom}
         roomId={roomId}
         onClose={onClose}
         join={join}
@@ -67,21 +67,20 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
               {joinRequestedMember.length > 0 &&
                 joinRequestedMember.map((member: JoinRequestedMember) => {
                   return (
-                    <Fragment key={member.id}>
-                      <ReqBar
+                       <ReqBar
+                      key={member.id}
                         username={member.user.username}
                         requestId={member.id}
-                        handleAccept={handleAccept}
-                        handleReject={handleReject}
+                        handleAccept={acceptJoinRequest}
+                        handleReject={rejectJoinRequest}
                       />
-                    </Fragment>
-                  );
+                   );
                 })}
             </div>
           </div>
         ))}
 
-      {join && <JoinRoom onJoinRoom={handleRoomJoinRequest} />}
+      {join && <JoinRoom onJoinRoom={requestToJoinRoom} />}
     </aside>
   );
 };
