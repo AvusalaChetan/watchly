@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Skeleton from "react-loading-skeleton";
 
 const CircleLoading = () => {
@@ -85,4 +86,4 @@ export const AuthPageLoader = () => {
 }
 
 
-export default CircleLoading;
+export default memo(CircleLoading);

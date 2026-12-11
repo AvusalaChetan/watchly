@@ -1,4 +1,4 @@
-import {forwardRef, type InputHTMLAttributes} from "react";
+import {forwardRef, memo, type InputHTMLAttributes} from "react";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label?: string;
@@ -27,4 +27,4 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
 Input.displayName = "Input";
 
-export default Input;
+export default memo(Input);

@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 const SideHeading = ({text}: {text: string}) => {
   return (
     <div className="  px-2 capitalize tracking-wider font-semibold text-2xl flex gap-2 flex-col ">
@@ -7,4 +9,4 @@ const SideHeading = ({text}: {text: string}) => {
   );
 };
 
-export default SideHeading;
+export default memo(SideHeading);
