@@ -3,7 +3,7 @@ import {api} from "../../../../config/axiosInstance";
 import {isAxiosError} from "axios";
 
 export const refreshAccessToken = createAsyncThunk(
-  "auth/refreshToken ",
+  "auth/refreshToken",
   async (_, {rejectWithValue}) => {
     try {
       const res = await api.post("/auth/refresh-token");
