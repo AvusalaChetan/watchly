@@ -1,12 +1,20 @@
-import { useState } from "react";
-import { Outlet } from "react-router";
+import {useEffect, useState} from "react";
+import {Outlet, useLocation, useNavigate} from "react-router";
 import WatchTogetherPanel from "../../feature/watch-together/ui/components/main/WatchTogetherPanel";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
+import {useVideoAction} from "../../feature/watch-together";
+import {useAppSelector} from "../store/hooks/storeHookes";
+import {toast} from "react-toastify";
 
 const MainLayout = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isChatMounted, setIsChatMounted] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const {playbackStates} = useVideoAction();
+  const {user} = useAppSelector((s) => s.auth);
+  const {host} = useAppSelector((s) => s.room);
 
   const openChat = () => {
     setIsChatMounted(true);
@@ -16,6 +24,23 @@ const MainLayout = () => {
   };
 
   const closeChat = () => setIsChatOpen(false);
+
+  useEffect(() => {
+    const videoId = playbackStates?.videoId;
+    if (!videoId || location.pathname === `/video/watch/${videoId}`) {
+      return;
+    }
+    if (user?.id !== host?.id) {
+      toast.info("only host can change page");
+      navigate(`/video/watch/${videoId}`);
+    }
+  }, [
+    playbackStates?.videoId,
+    location.pathname,
+    navigate,
+    host?.id,
+    user?.id,
+  ]);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-(--bg) text-(--foreground)">
@@ -31,7 +56,6 @@ const MainLayout = () => {
 
           {isChatMounted && (
             <aside
-              aria-hidden={!isChatOpen}
               inert={!isChatOpen}
               className={`shrink-0 overflow-hidden transition-[width,height,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
                 isChatOpen
@@ -56,7 +80,7 @@ const MainLayout = () => {
               </div>
             </aside>
           )}
-        </main> 
+        </main>
       </div>
     </div>
   );

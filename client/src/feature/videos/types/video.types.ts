@@ -6,10 +6,10 @@ const GENRES = [
   "romance",
   "thriller",
   "sci-fi",
-  "documentary"
-] ;
+  "documentary",
+];
 
- type Genre = (typeof GENRES)[number];
+type Genre = (typeof GENRES)[number];
 
 export {GENRES};
 export type {Genre};
@@ -21,19 +21,17 @@ export type Video = {
   genre?: Genre[];
   thumbnailUrl: string;
   videoUrl: string;
-  duration: number; 
+  duration: number;
   thumbnailPublicId: string;
   videoPublicId: string;
-  createdAt: string;  
+  createdAt: string;
   updatedAt: string;
- };
+};
 
 export type VideoListResponse = {
   videos: Video[];
   nextCursor: string | null;
 };
-
-
 
 export type FormDataTypes = {
   title: string;
@@ -42,5 +40,3 @@ export type FormDataTypes = {
   video: FileList;
   thumbnail: FileList;
 };
-
-

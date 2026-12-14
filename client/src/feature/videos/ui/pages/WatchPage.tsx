@@ -1,24 +1,22 @@
 import {useState} from "react";
 import {Link, useParams} from "react-router";
+import {useAppSelector} from "../../../../app/store/hooks/storeHookes";
+import Button from "../../../../shared/ui/components/Button";
+import CircleLoading from "../../../../shared/ui/components/Loaders";
 import {formatDuration} from "../../../../shared/utils/formatDuration";
+import {useVideoAction} from "../../../watch-together";
 import {useVideo} from "../../hooks/videoHook";
 import type {Genre} from "../../types/video.types";
+
 const WatchPage = () => {
-  const {id: videoId} = useParams();
+  const {id: videoId} = useParams<string>();
   const {video, isLoading, isError} = useVideo(videoId);
   const [expanded, setExpanded] = useState(false);
+  const {roomId} = useAppSelector((s) => s.room);
+  const {videoSet} = useVideoAction();
 
   if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-360 animate-pulse px-4 py-4">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="aspect-video w-full rounded-xl bg-(--surface)" />
-          <div className="min-h-80 rounded-xl border border-(--border) bg-(--surface)" />
-        </div>
-        <div className="mt-4 h-6 w-2/3 rounded bg-(--surface)" />
-        <div className="mt-2 h-4 w-1/3 rounded bg-(--surface)" />
-      </div>
-    );
+    return <CircleLoading />;
   }
 
   if (isError || !video) {
@@ -40,7 +38,6 @@ const WatchPage = () => {
 
   return (
     <div className="mx-auto w-full max-w-360 space-y-4 px-4 py-4">
-      
       <div className="w-full">
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-(--bg) border border-(--border) ">
           <video
@@ -78,6 +75,18 @@ const WatchPage = () => {
           ))}
         </div>
       </div>
+
+      {roomId && (
+        <div className="flex items-center">
+          <Button
+            variant="secondary"
+            onClick={() => videoId && videoSet(videoId)}
+            className="min-w-40 capitalize"
+          >
+            Watch with room
+          </Button>
+        </div>
+      )}
 
       <div className="rounded-lg border border-(--border) bg-(--surface) p-3">
         <p

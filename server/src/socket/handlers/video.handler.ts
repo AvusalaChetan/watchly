@@ -44,15 +44,18 @@ function isVideoSelection(data: unknown): data is VideoSelection {
 export function videoHandlers(io: Server, socket: Socket) {
   const {user} = socket.data;
 
-  socket.on(VIDEO_SET, (data: unknown) => {
+  socket.on(VIDEO_SET, (data: VideoSelection) => {
     if (!isVideoSelection(data)) {
       socket.emit(ERROR, {message: "roomId and videoId are required"});
       return;
     }
     const {roomId, videoId} = data;
 
+    console.log(`video_set`, {roomId, videoId});
+
     const pbState = playbackStates.get(roomId);
     const r = room.get(roomId);
+    
     if (!pbState) {
       socket.emit(ERROR, {message: "Playback state not found for this room"});
       return;
@@ -71,122 +74,116 @@ export function videoHandlers(io: Server, socket: Socket) {
     pbState.updatedAt = Date.now();
     playbackStates.set(roomId, pbState);
 
-    io.to(roomId).emit(VIDEO_CHANGED, {videoId});
+    io.to(roomId).emit(VIDEO_CHANGED, {
+      
+      playbackStates: playbackStates.get(roomId),
+    });
   });
 
-  socket.on(
-    VIDEO_PLAY,
-    async (data: unknown) => {
-      if (!isPlaybackUpdate(data)) {
-        socket.emit(ERROR, {message: "roomId and a valid time are required"});
+  socket.on(VIDEO_PLAY, async (data: unknown) => {
+    if (!isPlaybackUpdate(data)) {
+      socket.emit(ERROR, {message: "roomId and a valid time are required"});
+      return;
+    }
+    const {roomId, time} = data;
+
+    const r = room.get(roomId);
+    if (!r) {
+      console.log("room not found", roomId);
+      socket.emit(ERROR, {message: "room not found with provide roomId"});
+      return;
+    }
+    try {
+      if (user._id.toString() !== r.hostId) {
+        socket.emit(ERROR, {
+          message: "only host can play video and pause video",
+        });
         return;
       }
-      const {roomId, time} = data;
 
+      const prev = playbackStates.get(roomId);
+      playbackStates.set(roomId, {
+        time,
+        isPlaying: true,
+        videoId: prev?.videoId ?? null,
+        updatedAt: Date.now(),
+      });
+
+      socket.to(roomId).emit(VIDEO_PLAY, playbackStates.get(roomId));
+    } catch (error) {
+      console.log("error from vidoe_play", error);
+      socket.emit(ERROR, {message: "failed to play video"});
+    }
+  });
+
+  socket.on(VIDEO_PAUSE, async (data: unknown) => {
+    if (!isPlaybackUpdate(data)) {
+      socket.emit(ERROR, {message: "roomId and a valid time are required"});
+      return;
+    }
+    const {roomId, time} = data;
+
+    const r = room.get(roomId);
+    if (!r) {
+      console.log("room not found", roomId);
+      socket.emit(ERROR, {message: "room not found with provide roomId"});
+      return;
+    }
+    try {
+      if (user._id.toString() !== r.hostId) {
+        socket.emit(ERROR, {
+          message: "only host can play video and pause video",
+        });
+        return;
+      }
+
+      const prev = playbackStates.get(roomId);
+      playbackStates.set(roomId, {
+        time,
+        isPlaying: false,
+        videoId: prev?.videoId ?? null,
+        updatedAt: Date.now(),
+      });
+
+      socket.to(roomId).emit(VIDEO_PAUSE, playbackStates.get(roomId));
+    } catch (error) {
+      console.log("error from vidoe_pause", error);
+      socket.emit(ERROR, {message: "failed to pause video"});
+    }
+  });
+
+  socket.on(VIDEO_SEEK, async (data: unknown) => {
+    if (!isPlaybackUpdate(data)) {
+      socket.emit(ERROR, {message: "roomId and a valid time are required"});
+      return;
+    }
+    const {roomId, time} = data;
+
+    try {
       const r = room.get(roomId);
       if (!r) {
         console.log("room not found", roomId);
         socket.emit(ERROR, {message: "room not found with provide roomId"});
         return;
       }
-      try {
-        if (user._id.toString() !== r.hostId) {
-          socket.emit(ERROR, {
-            message: "only host can play video and pause video",
-          });
-          return;
-        }
-
-        const prev = playbackStates.get(roomId);
-        playbackStates.set(roomId, {
-          time,
-          isPlaying: true,
-          videoId: prev?.videoId ?? null,
-          updatedAt: Date.now(),
+      if (user._id.toString() !== r.hostId) {
+        socket.emit(ERROR, {
+          message: "Only the room host can seek the video.",
         });
 
-        socket.to(roomId).emit(VIDEO_PLAY, playbackStates.get(roomId));
-      } catch (error) {
-        console.log("error from vidoe_play", error);
-        socket.emit(ERROR, {message: "failed to play video"});
-      }
-    },
-  );
-
-  socket.on(
-    VIDEO_PAUSE,
-    async (data: unknown) => {
-      if (!isPlaybackUpdate(data)) {
-        socket.emit(ERROR, {message: "roomId and a valid time are required"});
         return;
       }
-      const {roomId, time} = data;
-
-      const r = room.get(roomId);
-      if (!r) {
-        console.log("room not found", roomId);
-        socket.emit(ERROR, {message: "room not found with provide roomId"});
-        return;
-      }
-      try {
-        if (user._id.toString() !== r.hostId) {
-          socket.emit(ERROR, {
-            message: "only host can play video and pause video",
-          });
-          return;
-        }
-
-        const prev = playbackStates.get(roomId);
-        playbackStates.set(roomId, {
-          time,
-          isPlaying: false,
-          videoId: prev?.videoId ?? null,
-          updatedAt: Date.now(),
-        });
-
-        socket.to(roomId).emit(VIDEO_PAUSE, playbackStates.get(roomId));
-      } catch (error) {
-        console.log("error from vidoe_pause", error);
-        socket.emit(ERROR, {message: "failed to pause video"});
-      }
-    },
-  );
-
-  socket.on(
-    VIDEO_SEEK,
-    async (data: unknown) => {
-      if (!isPlaybackUpdate(data)) {
-        socket.emit(ERROR, {message: "roomId and a valid time are required"});
-        return;
-      }
-      const {roomId, time} = data;
-
-      try {
-        const r = room.get(roomId);
-        if (!r) {
-          console.log("room not found", roomId);
-          socket.emit(ERROR, {message: "room not found with provide roomId"});
-          return;
-        }
-        if (user._id.toString() !== r.hostId) {
-          socket.emit(ERROR, {
-            message: "Only the room host can seek the video.",
-          });
-
-          return;
-        }
-        const prev = playbackStates.get(roomId);
-        playbackStates.set(roomId, {
-          time,
-          isPlaying: prev?.isPlaying ?? false,
-          videoId: prev?.videoId ?? null,
-          updatedAt: Date.now(),
-        });
-        socket.to(roomId).emit(VIDEO_SEEK, playbackStates.get(roomId));
-      } catch (error) {
-        console.log("error from vidoe_play", error);
-        socket.emit(ERROR, {message: "failed to pause video"});
-      }
-    },
-  );
+      const prev = playbackStates.get(roomId);
+      playbackStates.set(roomId, {
+        time,
+        isPlaying: prev?.isPlaying ?? false,
+        videoId: prev?.videoId ?? null,
+        updatedAt: Date.now(),
+      });
+      socket.to(roomId).emit(VIDEO_SEEK, playbackStates.get(roomId));
+    } catch (error) {
+      console.log("error from vidoe_play", error);
+      socket.emit(ERROR, {message: "failed to pause video"});
+    }
+  });
 }

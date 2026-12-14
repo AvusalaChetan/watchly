@@ -12,8 +12,9 @@ export const socketAuthenticated = async (
   next: (error?: ExtendedError) => void,
 ) => {
   try {
-    const token = socket.handshake.auth?.token;
-
+    const token =
+      socket.handshake.auth?.token ||
+      socket.handshake.headers.authorization?.split(" ")[1];
     const {userId, role} = readAccessToken(token);
     const user = await userModel.findById(userId);
     if (!user) return;

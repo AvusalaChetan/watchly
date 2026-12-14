@@ -1,8 +1,10 @@
 export const ROOM_CREATE = "room:create";
 export const ROOM_CREATED = "room:created";
+
 export const ROOM_JOIN = "room:join";
 export const ROOM_LEAVE = "room:leave";
 export const ROOM_CLOSED = "room:closed";
+
 export const ROOM_JOIN_REQUEST = "room:join-request";
 export const ROOM_JOIN_RECEIVED = "room:join-received";
 export const ROOM_JOIN_ACCEPT = "room:join-accept";

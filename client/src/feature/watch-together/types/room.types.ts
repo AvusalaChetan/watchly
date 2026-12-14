@@ -14,8 +14,15 @@ export type member = {
 };
 
 export type Room = {
-  roomId: string|null;
+  roomId: string | null;
   host: member | null;
   members: member[];
   joinRequestedMember: JoinRequestedMember[];
+};
+
+export type PbState = {
+  time: number;
+  isPlaying: boolean;
+  videoId: string | null;
+  updatedAt: number;
 };

@@ -1,4 +1,3 @@
-import type {Types} from "mongoose";
 
 interface TimeSync {
   time: number;
@@ -13,7 +12,6 @@ export interface RoomState extends TimeSync {
 }
 
 export interface PlaybackState extends TimeSync {
-  time: number;
   isPlaying: boolean;
   videoId: string | null;
   updatedAt: number;
