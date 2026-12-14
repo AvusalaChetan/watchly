@@ -14,4 +14,4 @@ const Field = ({
   </div>
 );
 
-export default Field
+export default Field;
