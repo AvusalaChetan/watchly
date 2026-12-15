@@ -12,8 +12,10 @@ import VideoPlayer from "../components/video/VideoPlayer";
 const WatchPage = () => {
   const {id: videoId} = useParams<string>();
   const {video, isLoading, isError} = useVideo(videoId);
-  const {roomId} = useAppSelector((s) => s.room);
+  const {roomId, host} = useAppSelector((s) => s.room);
+  const {user} = useAppSelector((s) => s.auth);
   const {videoSet} = useVideoAction();
+  const isHost = user?.id === host?.id;
 
   if (isLoading) {
     return <CircleLoading />;
@@ -37,13 +39,14 @@ const WatchPage = () => {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 p-4">
+    <div className="mx-auto w-full max-w-5xl space-y-5 p-4">
       <VideoPlayer
         src={video.videoUrl}
         poster={video.thumbnailUrl}
         title={video.title}
         className="border border-(--border)"
-      />
+        isHost={isHost}
+       />
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <VideoInfo
@@ -64,7 +67,7 @@ const WatchPage = () => {
       </div>
 
       <VideoDescription key={videoId} text={video.description} />
-    </main>
+    </div>
   );
 };
 

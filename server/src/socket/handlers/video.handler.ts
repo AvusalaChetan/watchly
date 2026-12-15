@@ -55,7 +55,7 @@ export function videoHandlers(io: Server, socket: Socket) {
 
     const pbState = playbackStates.get(roomId);
     const r = room.get(roomId);
-    
+
     if (!pbState) {
       socket.emit(ERROR, {message: "Playback state not found for this room"});
       return;
@@ -74,18 +74,17 @@ export function videoHandlers(io: Server, socket: Socket) {
     pbState.updatedAt = Date.now();
     playbackStates.set(roomId, pbState);
 
-    io.to(roomId).emit(VIDEO_CHANGED, {
-      
-      playbackStates: playbackStates.get(roomId),
-    });
+    io.to(roomId).emit(VIDEO_CHANGED,
+       {playbackStates: playbackStates.get(roomId)});
   });
 
-  socket.on(VIDEO_PLAY, async (data: unknown) => {
+  socket.on(VIDEO_PLAY, async (data: PlaybackUpdate) => {
     if (!isPlaybackUpdate(data)) {
       socket.emit(ERROR, {message: "roomId and a valid time are required"});
       return;
     }
     const {roomId, time} = data;
+    console.log("onPlay =>", data);
 
     const r = room.get(roomId);
     if (!r) {
@@ -116,13 +115,13 @@ export function videoHandlers(io: Server, socket: Socket) {
     }
   });
 
-  socket.on(VIDEO_PAUSE, async (data: unknown) => {
+  socket.on(VIDEO_PAUSE, async (data: PlaybackUpdate) => {
     if (!isPlaybackUpdate(data)) {
       socket.emit(ERROR, {message: "roomId and a valid time are required"});
       return;
     }
     const {roomId, time} = data;
-
+    console.log("onPause =>", data);
     const r = room.get(roomId);
     if (!r) {
       console.log("room not found", roomId);
@@ -152,7 +151,7 @@ export function videoHandlers(io: Server, socket: Socket) {
     }
   });
 
-  socket.on(VIDEO_SEEK, async (data: unknown) => {
+  socket.on(VIDEO_SEEK, async (data: PlaybackUpdate) => {
     if (!isPlaybackUpdate(data)) {
       socket.emit(ERROR, {message: "roomId and a valid time are required"});
       return;

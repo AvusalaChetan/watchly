@@ -14,3 +14,5 @@ export type {
 } from "./types/video.types";
 
 export {default as VideoCard} from "./ui/components/VideoCard";
+
+export  {Player,usePlayer} from './player'

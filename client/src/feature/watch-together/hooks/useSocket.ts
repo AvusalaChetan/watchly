@@ -22,7 +22,7 @@ export const useSocket = () => {
     setSocket(socket);
 
     if (roomId) {
-      sessionStorage.setItem("roomId", JSON.stringify({roomId,host}));
+      sessionStorage.setItem("roomId", JSON.stringify({roomId, host}));
     }
 
     socket.on(JOIN_REQUESTS_SYNC, (list) => {
