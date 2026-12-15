@@ -51,8 +51,6 @@ export function videoHandlers(io: Server, socket: Socket) {
     }
     const {roomId, videoId} = data;
 
-    console.log(`video_set`, {roomId, videoId});
-
     const pbState = playbackStates.get(roomId);
     const r = room.get(roomId);
 
@@ -74,8 +72,9 @@ export function videoHandlers(io: Server, socket: Socket) {
     pbState.updatedAt = Date.now();
     playbackStates.set(roomId, pbState);
 
-    io.to(roomId).emit(VIDEO_CHANGED,
-       {playbackStates: playbackStates.get(roomId)});
+    io.to(roomId).emit(VIDEO_CHANGED, {
+      playbackStates: playbackStates.get(roomId),
+    });
   });
 
   socket.on(VIDEO_PLAY, async (data: PlaybackUpdate) => {
@@ -84,11 +83,9 @@ export function videoHandlers(io: Server, socket: Socket) {
       return;
     }
     const {roomId, time} = data;
-    console.log("onPlay =>", data);
 
     const r = room.get(roomId);
     if (!r) {
-      console.log("room not found", roomId);
       socket.emit(ERROR, {message: "room not found with provide roomId"});
       return;
     }
@@ -110,7 +107,6 @@ export function videoHandlers(io: Server, socket: Socket) {
 
       socket.to(roomId).emit(VIDEO_PLAY, playbackStates.get(roomId));
     } catch (error) {
-      console.log("error from vidoe_play", error);
       socket.emit(ERROR, {message: "failed to play video"});
     }
   });
@@ -121,10 +117,8 @@ export function videoHandlers(io: Server, socket: Socket) {
       return;
     }
     const {roomId, time} = data;
-    console.log("onPause =>", data);
     const r = room.get(roomId);
     if (!r) {
-      console.log("room not found", roomId);
       socket.emit(ERROR, {message: "room not found with provide roomId"});
       return;
     }
@@ -146,7 +140,6 @@ export function videoHandlers(io: Server, socket: Socket) {
 
       socket.to(roomId).emit(VIDEO_PAUSE, playbackStates.get(roomId));
     } catch (error) {
-      console.log("error from vidoe_pause", error);
       socket.emit(ERROR, {message: "failed to pause video"});
     }
   });
@@ -157,11 +150,9 @@ export function videoHandlers(io: Server, socket: Socket) {
       return;
     }
     const {roomId, time} = data;
-
     try {
       const r = room.get(roomId);
       if (!r) {
-        console.log("room not found", roomId);
         socket.emit(ERROR, {message: "room not found with provide roomId"});
         return;
       }
@@ -181,7 +172,6 @@ export function videoHandlers(io: Server, socket: Socket) {
       });
       socket.to(roomId).emit(VIDEO_SEEK, playbackStates.get(roomId));
     } catch (error) {
-      console.log("error from vidoe_play", error);
       socket.emit(ERROR, {message: "failed to pause video"});
     }
   });

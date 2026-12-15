@@ -10,7 +10,7 @@ import {
 } from "@videojs/react";
 
 import {Video} from "@videojs/react/video";
-import type {ReactNode} from "react";
+import {type ReactNode} from "react";
 import {
   LuMaximize,
   LuMinimize,
@@ -20,6 +20,7 @@ import {
   LuVolumeX,
 } from "react-icons/lu";
 import {useVideoAction} from "../../../../watch-together";
+import { DragWatcher } from "./DrageWatcher";
 
 type PropType = {
   src: string;
@@ -29,7 +30,7 @@ type PropType = {
   children?: ReactNode;
   className?: string;
   isHost?: boolean;
- };
+};
 
 const btn =
   "inline-flex size-10 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)";
@@ -44,12 +45,8 @@ const VideoPlayer = ({
   autoPlay = false,
   children,
   className,
-
 }: PropType) => {
-  const {onPause, onPlay, player} = useVideoAction();
-
- 
-
+  const {onPause, onPlay, player,videoSeek} = useVideoAction();
   return (
     <div>
       <Container
@@ -81,13 +78,22 @@ const VideoPlayer = ({
           <Controls.Content
             className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent p-3 ${fade}`}
           >
-            <TimeSlider.Root className="relative flex h-6 cursor-pointer items-center">
-              <TimeSlider.Track className="relative h-1 w-full rounded-full bg-white/25">
-                <TimeSlider.Buffer className="absolute inset-y-0 left-0 w-(--media-slider-buffer) rounded-full bg-white/40" />
-                <TimeSlider.Fill className="absolute inset-y-0 left-0 w-(--media-slider-fill) rounded-full bg-(--primary)" />
-              </TimeSlider.Track>
-              <TimeSlider.Thumb className="absolute left-(--media-slider-fill) size-3 -translate-x-1/2 rounded-full bg-white shadow ring-2 ring-(--primary)" />
-            </TimeSlider.Root>
+            <TimeSlider.Root
+              className="relative flex h-6 cursor-pointer items-center"
+              render={(props, state) => (
+                <div {...props}>
+                  <TimeSlider.Track className="relative h-1 w-full rounded-full bg-white/25">
+                    <TimeSlider.Buffer className="absolute inset-y-0 left-0 w-(--media-slider-buffer) rounded-full bg-white/40" />
+                    <TimeSlider.Fill className="absolute inset-y-0 left-0 w-(--media-slider-fill) rounded-full bg-(--primary)" />
+                  </TimeSlider.Track>
+                  <DragWatcher
+                    dragging={state.dragging}
+                    value={state.value}
+                    onEnd={videoSeek}
+                  />
+                </div>
+              )}
+            />
 
             <Controls.Group className="flex items-center justify-between gap-3">
               <span className="flex items-center ">
