@@ -18,17 +18,19 @@ createRoot(document.getElementById("root")!).render(
       <Player>
         <App />
         <ToastContainer
-  position="top-right"
-  autoClose={3000}
-  hideProgressBar={false}
-  closeOnClick={false}
-  pauseOnHover
-  draggable
-  theme="dark"
-  icon={false}
-  toastClassName="my-toast"
-  progressClassName="my-toast-bar"
-/>
+          position="top-center"
+          autoClose={2500}
+          hideProgressBar
+          closeButton={false}
+          closeOnClick
+          pauseOnHover
+          draggable={false}
+          limit={1}
+          theme="dark"
+          icon={false}
+          className="toast-strip"
+          toastClassName="my-toast"
+        />
       </Player>
     </Provider>
   </QueryClientProvider>,

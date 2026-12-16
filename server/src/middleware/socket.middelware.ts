@@ -19,8 +19,7 @@ export const socketAuthenticated = async (
     const user = await userModel.findById(userId);
     if (!user) return;
     socket.data.user = user;
-    // console.log(socket.data.user)
-
+ 
     next();
   } catch (error) {
     next(

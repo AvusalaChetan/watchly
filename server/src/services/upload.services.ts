@@ -6,9 +6,6 @@ export const uploadToCloudinary = (
   resourceType: "video" | "image",
   folder: string,
 ): Promise<UploadApiResponse> => {
-  console.log("Buffer size:", fileBuffer.length);
-  console.log("Cloudinary config:", cloudinary.config().cloud_name);
-  console.log("Sending to Cloudinary...");
   try {
     return new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
@@ -16,9 +13,7 @@ export const uploadToCloudinary = (
           resource_type: resourceType,
           folder,
         },
-        (error, result:any) => {
-          console.log("Cloudinary callback fired");
-
+        (error, result: any) => {
           if (error) {
             console.error("Cloudinary error:", error);
             return reject(error);
@@ -29,8 +24,6 @@ export const uploadToCloudinary = (
       );
 
       stream.on("error", reject);
-
-      console.log("Sending buffer to Cloudinary");
       stream.end(fileBuffer);
     });
   } catch (error) {

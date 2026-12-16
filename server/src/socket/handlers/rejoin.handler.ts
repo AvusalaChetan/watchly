@@ -9,8 +9,7 @@ export async function reConnectHandler(socket: Socket) {
   const user = socket.data.user;
   socket.join("user:" + user._id.toString());
   const roomId = socket.handshake.auth.roomId;
-  console.log(socket.handshake.auth.roomId);
-
+ 
   try {
     if (roomId && !socket.recovered) {
       const r = room.get(roomId);

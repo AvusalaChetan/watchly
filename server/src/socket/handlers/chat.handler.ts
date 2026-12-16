@@ -16,9 +16,7 @@ export function handleChatMessage(io: Server, socket: Socket) {
       return;
     }
     const r = room.get(roomId);
-    console.log(roomId, "message ==> ", message);
-    console.log()
-    if (
+     if (
       !socket.rooms.has(roomId) ||
       !r?.members.includes(user._id.toString())
     ) {
@@ -33,8 +31,7 @@ export function handleChatMessage(io: Server, socket: Socket) {
       return;
     }
 
-    console.log("mgs woring");
-    io.to(roomId).emit(MESSAGE, {
+     io.to(roomId).emit(MESSAGE, {
       user: {username: user.username, id: user._id.toString()},
       hostId:r.hostId,
       message: message.trim(),

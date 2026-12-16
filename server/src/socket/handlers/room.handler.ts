@@ -40,7 +40,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
       updatedAt: now,
     });
 
-    console.log("room created", room);
 
     socket.join(roomId);
     socket.emit(ROOM_CREATED, {
@@ -54,8 +53,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     try {
       if (!data?.roomId) return;
       const {roomId} = data;
-      console.log("room joining request");
-      const r = room.get(roomId);
+       const r = room.get(roomId);
       if (!r) {
         socket.emit(ERROR, {message: "room not found"});
         return;
@@ -116,16 +114,14 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "roomId or requestId missing"});
           return;
         }
-        console.log("reques is accepted");
-
+ 
         const r = room.get(roomId);
         if (!r || r.hostId !== user._id.toString()) {
           socket.emit(ERROR, {message: "only the host can accept"});
           return;
         }
 
-        console.log("members ==>", r.members);
-        const request = await requestModel.findById(requestId).populate<{
+         const request = await requestModel.findById(requestId).populate<{
           user: {_id: string; email: string; username: string};
         }>("user", "_id username email");
 
@@ -226,7 +222,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         socket.emit(ERROR, {message: "room not found"});
         return;
       }
-      console.log(ROOM_LEAVE, {roomId, r, userEmail: user.email});
 
       if (!r.members.includes(userId)) {
         socket.emit(ERROR, {message: "you are not in this room"});
