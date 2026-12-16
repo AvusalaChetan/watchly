@@ -17,15 +17,30 @@ api.interceptors.response.use(
   async (error) => {
     const originalReq = error.config;
 
-    if (error.response.status === 401 && !originalReq._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalReq &&
+      !originalReq._retry &&
+      !originalReq.url?.includes("/auth/refresh-token")
+    ) {
       originalReq._retry = true;
       try {
-        await api.get("/auth/refresh-token");
+        const refreshResponse = await api.post("/auth/refresh-token");
+        const refreshed = refreshResponse.data?.data;
+        if (refreshed?.accessToken) {
+          store.dispatch({
+            type: "auth/setCredentials",
+            payload: {...refreshed, isLoading: false},
+          });
+          originalReq.headers.Authorization = `Bearer ${refreshed.accessToken}`;
+        }
         return api(originalReq);
       } catch (error) {
         window.location.href = "/auth/login";
         return Promise.reject(error);
       }
     }
+
+    return Promise.reject(error);
   },
 );

@@ -20,7 +20,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/health", (req, res) => {
+app.get(["/","/health"], (req, res) => {
   res.status(200).json({message: "Server is working"});
 });
 
@@ -28,9 +28,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/videos", videoRoutes);
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-  res.status(500).json({
+  const status =
+    "status" in err && typeof err.status === "number" ? err.status : 500;
+
+  res.status(status).json({
     error: err.name,
-    err,
     message: err.message,
     success: false,
   });
