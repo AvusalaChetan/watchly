@@ -3,6 +3,10 @@ import {checkPasswordSecurity} from "../../../../shared/utils/checkPasswordSecur
 import {useAuth} from "../../hooks/useAuth";
 import {Link} from "react-router";
 import type {LoginData} from "../../types/formTypes";
+import {LuLock, LuMail} from "react-icons/lu";
+import Input from "../../../../shared/ui/components/Input";
+import Button from "../../../../shared/ui/components/Button";
+import {AuthSubmitLoader} from "../../../../shared/ui/components/Loaders";
 
 const Login = () => {
   const {
@@ -18,14 +22,14 @@ const Login = () => {
   const {login: loginUser} = useAuth();
 
   return (
-    <section className="flex min-h-screen items-center justify-center bg-(--bg) px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl border border-(--border) bg-(--surface) p-8 shadow-lg">
+    <section className="flex w-full items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md rounded-2xl border border-white/20 bg-black/30 p-8 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-[3px]">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-(--foreground)">
-            Create an account
+            Welcome back
           </h1>
           <p className="mt-2 text-sm text-(--muted)">
-            Register to get started with Stremmer.
+            Sign in to continue watching with Watchly.
           </p>
         </div>
         <form
@@ -33,77 +37,58 @@ const Login = () => {
           onSubmit={handleSubmit(loginUser)}
           noValidate
         >
-          <div>
-            <label
-              className="mb-1 block text-sm font-medium text-(--foreground)"
-              htmlFor="email"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              className="w-full rounded-lg border border-(--border) bg-(--bg) px-3 py-2.5 text-(--foreground) outline-none transition placeholder:text-(--muted) focus:border-(--primary) focus:ring-2 focus:ring-(--primary)"
-              placeholder="you@example.com"
-              {...register("email", {
-                required: "Email is required",
-                pattern: {
-                  value: /^\S+@\S+\.\S+$/,
-                  message: "Enter a valid email address",
-                },
-              })}
-            />
-            {errors.email && (
-              <p className="mt-1 text-sm text-(--primary)">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
+          <Input
+            label="Email"
+            type="email"
+            icon={<LuMail size={18} />}
+            placeholder="you@example.com"
+            error={errors.email?.message}
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^\S+@\S+\.\S+$/,
+                message: "Enter a valid email address",
+              },
+            })}
+          />
 
-          <div>
-            <label
-              className="mb-1 block text-sm font-medium text-(--foreground)"
-              htmlFor="password"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              className="w-full rounded-lg border border-(--border) bg-(--bg) px-3 py-2.5 text-(--foreground) outline-none transition placeholder:text-(--muted) focus:border-(--primary) focus:ring-2 focus:ring-(--primary)"
-              placeholder="At least 8 characters"
-              {...register("password", {
-                required: "Password is required",
-                minLength: {
-                  value: 8,
-                  message: "Password must be at least 8 characters",
-                },
-              })}
-            />
-            {passwordcheck && (
-              <p className="mt-1 text-sm text-(--primary)">{passwordcheck}</p>
-            )}
-          </div>
+          <Input
+            label="Password"
+            type="password"
+            placeholder="*********"
+            icon={<LuLock size={18} />}
+            error={errors.password?.message}
+            {...register("password", {
+              required: "Password is required",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters",
+              },
+            })}
+          />
 
-          <button
+          {passwordcheck && (
+            <p className="mt-1 text-sm text-(--primary)">{passwordcheck}</p>
+          )}
+
+          <Button
             type="submit"
-            className="w-full rounded-lg bg-(--primary) px-4 py-2.5 font-semibold text-white transition hover:bg-(--primary-hover) focus:outline-none focus:ring-2 focus:ring-(--primary)"
+            className="w-full px-4 py-2.5  transition hover:bg-(--primary-hover) focus:outline-none focus:ring-2 focus:ring-(--primary)"
             disabled={isSubmitting}
           >
-            {isSubmitting?"...":"login"}
-          </button>
+            {isSubmitting ? <AuthSubmitLoader /> : "login"}
+          </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-(--muted)">
-          Already have an account?{" "}
+
+        <div className="mt-6 text-center text-sm text-(--muted)">
+          Don&apos;t have an account?{" "}
           <Link
             to="/auth/register"
             className="font-semibold text-(--primary) hover:underline"
           >
-            register
+            Register
           </Link>
-        </p>
+        </div>
       </div>
     </section>
   );

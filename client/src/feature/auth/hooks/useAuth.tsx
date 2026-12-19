@@ -5,10 +5,12 @@ import {useAppDispatch} from "../../../app/store/hooks/storeHookes";
 import {api} from "../../../config/axiosInstance";
 import {setCredentials,logout as authLogout} from "../state/auth/authSlice";
 import type {LoginData, RegisterData} from "../types/formTypes";
+import { useState } from "react";
 
 export const useAuth = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState<boolean>(false)
 
   const register = async (data: RegisterData) => {
     try {
@@ -54,5 +56,5 @@ export const useAuth = () => {
       }
     }  
   }; 
-  return {register, login, logout};
+  return {showPassword, setShowPassword,register, login, logout};
 };

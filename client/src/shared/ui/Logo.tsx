@@ -22,9 +22,9 @@ const Logo = ({ labelClassName }: LogoProps) => {
         />
       </span>
       <span
-        className={`whitespace-nowrap text-xl font-bold tracking-wide transition-all duration-200 ${labelClassName ?? ""}`}
+        className={`whitespace-nowrap font-bold tracking-wide transition-all duration-200 ${labelClassName ?? ""}`}
       >
-        <span className="text-(--primary)">Wat</span>chly
+        <span className="text-(--primary) ">Wat</span>chly
       </span>
     </Link>
   );

@@ -2,7 +2,8 @@ import { Link } from "react-router";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-white/10 px-6 py-2">
+    <footer className="border-t px-6 py-2 border-b
+     border-white/10 bg-black/30 p-4 backdrop-blur-lg">
       <div className="mx-auto flex max-w-7xl items-center justify-between">
         <Link
           to="/home"
