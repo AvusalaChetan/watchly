@@ -4,7 +4,7 @@ import Dashboard from "../../feature/admin/ui/pages/Dashboard";
 import { refreshAccessToken } from "../../feature/auth/state/auth/authAction";
 import UpdateVideo from "../../feature/videos/ui/pages/UpdateVideo";
 import UploadVideo from "../../feature/videos/ui/pages/UploadVideo";
-import { AuthPageLoader, PageLoader } from "../../shared/ui/components/Loaders";
+import {  PageLoader } from "../../shared/ui/components/Loaders";
 import NotFoundPage from "../../shared/ui/pages/NotFoundPage";
 import AdminLayout from "../layouts/AdminLayout";
 import AuthLayout from "../layouts/AuthLayout";
@@ -13,6 +13,7 @@ import { useAppDispatch } from "../store/hooks/storeHookes";
 import AdminRoutes from "./AdminRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
+import { AuthPageLoader } from "../../shared/ui/components/loaders/PageLoder";
 
 const Register = lazy(() => import("../../feature/auth/ui/pages/Register"));
 const Login = lazy(() => import("../../feature/auth/ui/pages/Login"));
