@@ -1,13 +1,19 @@
 import bcrypt from "bcryptjs";
-import type {Request, Response} from "express";
+import type {Request, RequestHandler, Response} from "express";
 import userModel from "../../models/user.model.js";
+import type {UserDoc} from "../../types/user.types.js";
 import {
   genAccessToken,
   genRefreshToken,
   readRefreshToken,
 } from "../../utils/auth.utils.js";
+import {genOtp, getMailTemplate} from "../../utils/otp.js";
 import {tryCatch} from "../../utils/tryCatch.js";
-import type {UserDoc} from "../../types/user.types.js";
+import otpModel from "../../models/otp.model.js";
+import crypto from "crypto";
+import type {Types} from "mongoose";
+import {sendEmail} from "../../services/mail/otp.service.js";
+import {fail} from "assert";
 
 interface LoginBody {
   username: string;
@@ -39,22 +45,25 @@ const register = tryCatch(
       passwordHash: await bcrypt.hash(password, 12),
     });
 
-    const accessToken = genAccessToken({userId: user.id, role: user.role});
-    const refreshToken = genRefreshToken({userId: user.id, role: user.role});
+    const otp = genOtp();
+    const mailTemplate = getMailTemplate(otp);
 
-    user.refreshToken = refreshToken;
-    await user.save();
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      // secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+    await otpModel.create({
+      email,
+      user: user._id,
+      otpHash: crypto.createHash("sha256").update(String(otp)).digest("hex"),
     });
 
+    await sendEmail(
+      user.email,
+      "Verify your email",
+      "Your OTP is: " + otp,
+      mailTemplate,
+    );
     res.status(201).json({
       success: true,
-      message: `account is successfully created with this name ${username} and email ${email} `,
+      message: `
+      OTP sent to your email. Please verify your account.`,
       data: {
         user: {
           name: user.username,
@@ -62,11 +71,65 @@ const register = tryCatch(
           role: user.role,
           id: user._id,
         },
-        accessToken,
       },
     });
   },
 );
+
+const verifyEmail: RequestHandler = tryCatch(async (req, res) => {
+  const {otp, email} = req.body;
+  const otpHash = crypto.createHash("sha256").update(String(otp)).digest("hex");
+  const otpDoc = (await otpModel.findOne({email, otpHash})) as {
+    user: Types.ObjectId;
+  } | null;
+  if (!otpDoc) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid OTP",
+    });
+  }
+
+  const user: UserDoc | null = await userModel.findByIdAndUpdate(otpDoc.user, {
+    isVerified: true,
+  });
+
+  if (!user) {
+    return res.status(404).json({
+      success: false,
+      message: "user nto exist ",
+    });
+  }
+
+  await otpModel.deleteMany({
+    user: otpDoc.user,
+  });
+
+  const accessToken = genAccessToken({userId: user.id, role: user.role});
+  const refreshToken = genRefreshToken({userId: user.id, role: user.role});
+
+  user.refreshToken = refreshToken;
+  await user.save();
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: `account is successfully created with this name ${user.username} and email ${email} `,
+    data: {
+      user: {
+        name: user?.username,
+        email: user.email,
+        role: user.role,
+        id: user._id,
+      },
+      accessToken,
+    },
+  });
+});
 
 const login = tryCatch(async (req: Request, res: Response) => {
   const {email, password} = req.body;
@@ -233,4 +296,4 @@ const getMe = tryCatch(async (req: Request, res: Response) => {
   });
 });
 
-export {login, logout, register, refreshToken, getMe};
+export {getMe, login, logout, refreshToken, register, verifyEmail};

@@ -24,6 +24,11 @@ export const userSechema = new mongoose.Schema(
     refreshToken: {
       type: String,
     },
+    isVerified: {
+      type: Boolean,
+      default: false,
+      requied: true,
+    },
   },
   {timestamps: true},
 );
