@@ -9,7 +9,7 @@ import {
   VolumeSlider
 } from "@videojs/react";
 import { Video } from "@videojs/react/video";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import {
   LuMaximize,
   LuMinimize,
@@ -42,7 +42,7 @@ const VideoPlayer = ({
 }: PropType) => (
   <Player>
     <Container
-      className={`relative aspect-video w-full overflow-hidden rounded-lg bg-black text-white ${className ?? ""}`}
+      className={`border   relative aspect-video w-full overflow-hidden rounded-lg bg-black text-white ${className ?? ""}`}
     >
       <Video
         src={src}
@@ -118,5 +118,5 @@ const VideoPlayer = ({
     </Container>
   </Player>
 );
-
-export default VideoPlayer;
+ 
+export default memo(VideoPlayer);

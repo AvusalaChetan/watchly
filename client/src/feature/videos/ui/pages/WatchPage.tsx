@@ -37,15 +37,15 @@ const WatchPage = () => {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 p-4">
-      <VideoPlayer
+    <main className="w-full max-w-5xl space-y-5 p-4">
+         <VideoPlayer
         src={video.videoUrl}
         poster={video.thumbnailUrl}
         title={video.title}
         className="border border-(--border)"
-      />
+      /> 
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <VideoInfo
           title={video.title}
           duration={formatDuration(video.duration)}
