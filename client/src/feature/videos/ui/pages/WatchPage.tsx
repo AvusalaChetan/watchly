@@ -48,7 +48,7 @@ const WatchPage = () => {
         isHost={isHost}
        />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <VideoInfo
           title={video.title}
           duration={formatDuration(video.duration)}
