@@ -1,47 +1,47 @@
 import dotenv from "dotenv";
-import process from "process";
 
 dotenv.config();
 
-for (const key of Object.keys(process.env)) {
-  console.log(`${key}: ${process.env[key]}`);
-  if (process.env[key] === undefined) {
+function checkEnvKey(key: string): string {
+  const value = process.env[key]?.trim();
+  if (!value) {
     throw new Error(`Missing environment variable: ${key}`);
   }
+  return value;
 }
 
 export const config = {
   get MONGO_URI() {
-    return process.env.MONGO_URI as string;
+    return checkEnvKey("MONGO_URI");
   },
   get PORT() {
-    return process.env.PORT;
+    return checkEnvKey("PORT");
   },
   get ACCESS_TOKEN_SECRET() {
-    return process.env.ACCESS_TOKEN_SECRET as string;
+    return checkEnvKey("ACCESS_TOKEN_SECRET");
   },
   get REFRESH_TOKEN_SECRET() {
-    return process.env.REFRESH_TOKEN_SECRET as string;
+    return checkEnvKey("REFRESH_TOKEN_SECRET");
   },
   get CLOUDINARY_NAME() {
-    return process.env.CLOUDINARY_NAME?.trim() as string;
+    return checkEnvKey("CLOUDINARY_NAME");
   },
   get CLOUDINARY_API_KEY() {
-    return process.env.CLOUDINARY_API_KEY?.trim() as string;
+    return checkEnvKey("CLOUDINARY_API_KEY");
   },
   get CLOUDINARY_API_SECRET() {
-    return process.env.CLOUDINARY_API_SECRET?.trim() as string;
+    return checkEnvKey("CLOUDINARY_API_SECRET");
   },
   get GOOGLE_CLIENT_ID() {
-    return process.env.GOOGLE_CLIENT_ID?.trim() as string;
+    return checkEnvKey("GOOGLE_CLIENT_ID");
   },
   get GOOGLE_CLIENT_SECRET() {
-    return process.env.GOOGLE_CLIENT_SECRET?.trim() as string;
+    return checkEnvKey("GOOGLE_CLIENT_SECRET");
   },
   get GOOGLE_REFRESH_TOKEN() {
-    return process.env.GOOGLE_REFRESH_TOKEN?.trim() as string;
+    return checkEnvKey("GOOGLE_REFRESH_TOKEN");
   },
   get GOOGLE_USER() {
-    return process.env.GOOGLE_USER?.trim() as string;
+    return checkEnvKey("GOOGLE_USER");
   },
 };

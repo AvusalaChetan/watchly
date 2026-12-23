@@ -51,12 +51,9 @@ const Register = () => {
             className="w-full rounded-lg border border-(--border) bg-(--bg) px-3 py-2.5 text-(--foreground) outline-none transition placeholder:text-(--muted) focus:border-(--primary) focus:ring-2 focus:ring-(--primary)"
             placeholder="Your username"
             error={errors.username?.message}
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^\S+@\S+\.\S+$/,
-                message: "Enter a valid email address",
-              },
+            {...register("username", {
+              required: "name is required",
+            
             })}
           />
 

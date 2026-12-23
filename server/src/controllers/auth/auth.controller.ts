@@ -60,10 +60,10 @@ const register = tryCatch(
       "Your OTP is: " + otp,
       mailTemplate,
     );
+    
     res.status(201).json({
       success: true,
-      message: `
-      OTP sent to your email. Please verify your account.`,
+      message: `OTP sent to your email. Please verify your account.`,
       data: {
         user: {
           name: user.username,
@@ -78,6 +78,7 @@ const register = tryCatch(
 
 const verifyEmail: RequestHandler = tryCatch(async (req, res) => {
   const {otp, email} = req.body;
+  console.log(otp,email)
   const otpHash = crypto.createHash("sha256").update(String(otp)).digest("hex");
   const otpDoc = (await otpModel.findOne({email, otpHash})) as {
     user: Types.ObjectId;
