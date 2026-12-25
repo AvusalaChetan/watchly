@@ -17,6 +17,7 @@ export const useAuth = () => {
       const res = await api.post("/auth/register", data);
        toast.success(res?.data?.message);
       const resData = res?.data?.data
+      console.log(resData)
       navigate("/auth/otp", {state: {email: resData.user.email}});
     } catch (error) {
       if (axios.isAxiosError(error)) {

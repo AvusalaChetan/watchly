@@ -1000,6 +1000,7 @@ interface CacheQueryOptions {
 * [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)
 */
 declare abstract class Crypto {
+    [x: string]: any;
     /**
      * The **`Crypto.subtle`** read-only property returns a SubtleCrypto which can then be used to perform low-level cryptographic operations.
      * Available only in secure contexts.

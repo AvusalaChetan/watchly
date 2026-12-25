@@ -1,9 +1,11 @@
-export function genOtp():number {
-  const otp = Math.floor(1000 + Math.random() * 9000);
-  return otp;
+import crypto from "node:crypto";
+import {config} from "../config/config.js";
+
+export function genOtp(): string {
+  return String(crypto.randomInt(100_000, 1_000_000));
 }
 
-export function getMailTemplate(otp:number) {
+export function getMailTemplate(otp: string) {
   return `
         <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +14,7 @@ export function getMailTemplate(otp:number) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OTP Verification</title>
     <style>
-        body {
+        body { 
             font-family: Arial, sans-serif;
             background-color: #f4f4f4;
             display: flex;
@@ -43,4 +45,13 @@ export function getMailTemplate(otp:number) {
 </body>
 </html>
         `;
+}
+
+export function genHashOTP(otp: string) {
+  const HashedOtp = crypto
+    .createHmac("sha256", config.OTP_SECRET!)
+    .update(otp)
+    .digest("hex");
+
+  return HashedOtp;
 }

@@ -5,10 +5,13 @@ export const userSechema = new mongoose.Schema(
     email: {
       type: String,
       required: true,
+      lowercase: true,
+      trim: true,
       unique: true,
     },
     username: {
       type: String,
+      trim: true,
       required: true,
     },
     passwordHash: {

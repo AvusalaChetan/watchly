@@ -65,7 +65,6 @@ export const loginValidator = [
   body("email")
     .notEmpty()
     .withMessage("email is required")
-    .normalizeEmail()
     .bail()
     .isEmail()
     .withMessage("enter a valid email")
@@ -85,6 +84,61 @@ export const loginValidator = [
       return res.status(400).json({
         message: "Invalid Request",
         errors: errors.array().map((e) => ({
+          field: e.type === "field" ? e.path : e.type,
+          message: e.msg,
+        })),
+      });
+    }
+    next();
+  },
+];
+
+export const resendOptValidator = [
+  body("email")
+    .notEmpty()
+    .withMessage("email is required")
+    .bail()
+    .isEmail()
+    .withMessage("enter a valid email")
+    .bail(),
+
+  (req: Request, res: Response, next: NextFunction) => {
+    const error = validationResult(req);
+    if (!error.isEmpty()) {
+      return res.status(400).json({
+        message: "Invalid Request",
+        errors: error.array().map((e) => ({
+          field: e.type === "field" ? e.path : e.type,
+          message: e.msg,
+        })),
+      });
+    }
+    next();
+  },
+];
+
+export const verifyEmailValidator = [
+  body("otp")
+    .isString()
+    .withMessage("OTP must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("OTP is required")
+    .bail(),
+  body("email")
+    .isEmail()
+    .withMessage("Enter a valid email")
+    .bail()
+    .notEmpty()
+    .withMessage("Email is required")
+    .bail(),
+
+  (req: Request, res: Response, next: NextFunction) => {
+    const error = validationResult(req);
+    if (!error.isEmpty()) {
+      return res.status(400).json({
+        message: "Invalid Request",
+        errors: error.array().map((e) => ({
           field: e.type === "field" ? e.path : e.type,
           message: e.msg,
         })),
