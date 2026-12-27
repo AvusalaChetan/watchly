@@ -15,14 +15,14 @@ export const useAuth = () => {
   const register = async (data: RegisterData) => {
     try {
       const res = await api.post("/auth/register", data);
-       toast.success(res?.data?.message);
-      const resData = res?.data?.data
-      console.log(resData)
+      toast.success(res?.data?.message);
+      const resData = res?.data?.data;
+      console.log(resData);
       navigate("/auth/otp", {state: {email: resData.user.email}});
     } catch (error) {
       if (axios.isAxiosError(error)) {
         toast.error(error.response?.data?.message);
-       } else {
+      } else {
         toast.error((error as Error).message);
       }
     }
@@ -45,8 +45,8 @@ export const useAuth = () => {
 
   const logout = async () => {
     try {
-      const res = await api.post("/auth/logout");
-      console.log(res.data);
+      await api.post("/auth/logout");
+
       dispatch(authLogout());
       navigate("/admin/login");
     } catch (error) {

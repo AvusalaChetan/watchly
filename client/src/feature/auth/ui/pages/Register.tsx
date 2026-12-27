@@ -77,6 +77,7 @@ const Register = () => {
             type="password"
             icon={<LuLock size={18} />}
             placeholder="**********"
+            autoComplete=""
             error={errors.password?.message}
             {...register("password", {
               required: "Password is required",

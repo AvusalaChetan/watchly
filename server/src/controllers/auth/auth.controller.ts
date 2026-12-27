@@ -1,5 +1,4 @@
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import type {Request, RequestHandler, Response} from "express";
 import {findOneOtpByEmail, resetOtpAttempts} from "../../DAO/otp.dao.js";
 import {findUserByEmail} from "../../DAO/user.dao.js";
@@ -14,6 +13,7 @@ import {
 } from "../../utils/auth.utils.js";
 import {genHashOTP, genOtp, getMailTemplate} from "../../utils/otp.utils.js";
 import {tryCatch} from "../../utils/tryCatch.js";
+import {AppError, sendSuccess} from "../../utils/response.utils.js";
 
 interface LoginBody {
   username: string;
@@ -26,18 +26,15 @@ interface registerBody extends LoginBody {
 const register: RequestHandler = tryCatch(
   async (req: Request<{}, {}, registerBody>, res: Response) => {
     const {username, password} = req.body;
+
     const email = req.body.email.trim().toLowerCase();
 
     let user: UserDoc | null = await findUserByEmail(email);
 
     if (user && user?.isVerified) {
-      return res.status(409).json({
-        success: false,
-        message: "user already exist with that email",
-        errors: [
-          {field: "email", message: "user already exist with that email"},
-        ],
-      });
+      throw new AppError("user already exist with that email", 409, [
+        {field: "email", message: "This email is already registered"},
+      ]);
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -72,18 +69,12 @@ const register: RequestHandler = tryCatch(
       mailTemplate,
     );
 
-    res.status(201).json({
-      success: true,
-      message: `OTP sent to your email. Please verify your account.`,
-      data: {
-        user: {
-          name: user.username,
-          email: user.email,
-          role: user.role,
-          id: user._id,
-        },
-      },
-    });
+    sendSuccess(
+      res,
+      "OTP sent to your email. Please verify your account.",
+      user,
+      201,
+    );
   },
 );
 
@@ -144,6 +135,13 @@ const verifyEmail: RequestHandler = tryCatch(async (req, res) => {
       accessToken,
     },
   });
+
+  sendSuccess(
+    res,
+    `account is successfully created with this name ${user.username}and email ${email}  `,
+    {user, accessToken},
+    201,
+  );
 });
 
 const resendOtp: RequestHandler = tryCatch(async (req, res) => {

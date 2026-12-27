@@ -41,7 +41,9 @@ export const useOtp = () => {
   };
 
 const resendOTP = async (email: string): Promise<boolean> => {
+
   if (!email) {
+    console.log(email)
     toast.error("No email is provided");
     return false;
   }
