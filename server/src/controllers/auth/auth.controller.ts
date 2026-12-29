@@ -14,6 +14,7 @@ import {
 import {genHashOTP, genOtp, getMailTemplate} from "../../utils/otp.utils.js";
 import {tryCatch} from "../../utils/tryCatch.js";
 import {AppError, sendSuccess} from "../../utils/response.utils.js";
+import { config } from "../../config/config.js";
 
 interface LoginBody {
   username: string;
@@ -72,7 +73,14 @@ const register: RequestHandler = tryCatch(
     sendSuccess(
       res,
       "OTP sent to your email. Please verify your account.",
-      user,
+      {
+        user: {
+          id: user._id,
+          name: user.username,
+          email: user.email,
+          role: user.role,
+        },
+      },
       201,
     );
   },
@@ -122,24 +130,18 @@ const verifyEmail: RequestHandler = tryCatch(async (req, res) => {
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
-  res.status(201).json({
-    success: true,
-    message: `account is successfully created with this name ${user.username} and email ${email} `,
-    data: {
+  sendSuccess(
+    res,
+    `Account created for ${user.username} (${email})`,
+    {
       user: {
-        name: user?.username,
+        id: user._id,
+        name: user.username,
         email: user.email,
         role: user.role,
-        id: user._id,
       },
       accessToken,
     },
-  });
-
-  sendSuccess(
-    res,
-    `account is successfully created with this name ${user.username}and email ${email}  `,
-    {user, accessToken},
     201,
   );
 });
@@ -196,7 +198,7 @@ const login = tryCatch(async (req: Request, res: Response) => {
 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
+    secure: config.NODE_ENV === "production",
     sameSite: "strict",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });

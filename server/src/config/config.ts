@@ -23,8 +23,8 @@ export const config = {
   get REFRESH_TOKEN_SECRET() {
     return checkEnvKey("REFRESH_TOKEN_SECRET");
   },
-  get OTP_SECRET(){
-    return checkEnvKey('OTP_SECRET')
+  get OTP_SECRET() {
+    return checkEnvKey("OTP_SECRET");
   },
   get CLOUDINARY_NAME() {
     return checkEnvKey("CLOUDINARY_NAME");
@@ -46,5 +46,9 @@ export const config = {
   },
   get GOOGLE_USER() {
     return checkEnvKey("GOOGLE_USER");
+  },
+
+  get NODE_ENV() {
+    return checkEnvKey("NODE_ENV");
   },
 };

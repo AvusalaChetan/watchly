@@ -36,6 +36,7 @@ export const sendEmail = async (
     });
     return info;
   } catch (error) {
+    console.error("Error sending email:", error);
     throw new Error((error as Error).message);
   }
 };

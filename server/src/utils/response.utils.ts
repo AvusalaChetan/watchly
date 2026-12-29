@@ -1,5 +1,14 @@
 import type {Response} from "express";
 
+export const sendSuccess = <T>(
+  res: Response,
+  message: string,
+  data?: T,
+  statusCode = 200,
+) => {
+  res.status(statusCode).json({success: true, message, data});
+};
+
 export class AppError extends Error {
   public readonly success = false;
   constructor(
@@ -10,13 +19,3 @@ export class AppError extends Error {
     super(message);
   }
 }
-
-export const sendSuccess = <T>(
-  res: Response,
-  message: string,
-  data?: T,
-  statusCode = 200,
-) => {
-    console.log(data)
-  res.status(statusCode).json({success: true, message, data: {data}});
-};
