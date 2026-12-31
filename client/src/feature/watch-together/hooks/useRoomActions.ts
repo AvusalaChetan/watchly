@@ -18,25 +18,34 @@ import {
   addMembers,
   clearRoom,
   removeJoinRequestMember,
+  setPlaybackState,
   setRoom,
 } from "../state/socketSlice";
 import { useSocket } from "./useSocket";
+import type { member, PbState } from "../types/room.types";
 
 type JoinRequestReceived = {
   userRequest: {
     id: string;
     roomId: string;
-    user: {id: string; username: string};
+    user: { id: string; username: string };
     status: "pending" | "accepted" | "rejected";
     createdAt: string;
     updatedAt: string;
   };
 };
+type JoinAcceptedPayload = {
+  roomId?: string;
+  host?: member | null;
+  members?: member[];
+  pbState?: PbState | null;
+  message?: string;
+};
 
 export const useRoomActions = () => {
-  const {socket} = useSocket();
+  const { socket } = useSocket();
   const dispatch = useAppDispatch();
-  const {roomId, joinRequestedMember} = useAppSelector((s) => s.room);
+  const { roomId, joinRequestedMember } = useAppSelector((s) => s.room);
 
   useEffect(() => {
     const handleJoinReceived = (data: JoinRequestReceived) => {
@@ -52,17 +61,14 @@ export const useRoomActions = () => {
       );
     };
     const handleRoomClosed = () => {
-      dispatch(clearRoom());
+      if(!roomId) return
+      dispatch(clearRoom({roomId}));
     };
-    const handleRoomLeave = (data: {message: string}) => {
+    const handleRoomLeave = (data: { message: string }) => {
       toastInfo(data.message);
     };
 
-    socket?.on(ROOM_JOIN_RECEIVED, handleJoinReceived);
-    socket?.on(ROOM_CLOSED, handleRoomClosed);
-    socket?.on(ROOM_LEAVE, handleRoomLeave);
-
-    socket?.on(ROOM_JOIN_ACCEPTED, (data: unknown) => {
+    const handleJoinAccepted =  (data: unknown) => {
       if (
         typeof data === "object" &&
         data !== null &&
@@ -77,18 +83,24 @@ export const useRoomActions = () => {
           }),
         );
       }
-    });
+    }
+    socket?.on(ROOM_JOIN_RECEIVED, handleJoinReceived);
+    socket?.on(ROOM_CLOSED, handleRoomClosed);
+    socket?.on(ROOM_LEAVE, handleRoomLeave);
 
+    socket?.on(ROOM_JOIN_ACCEPTED, handleJoinAccepted);
+    
     return () => {
       socket?.off(ROOM_JOIN_RECEIVED, handleJoinReceived);
-      socket?.off(ROOM_JOIN_ACCEPTED);
+      socket?.off(ROOM_JOIN_ACCEPTED, handleJoinAccepted);
       socket?.off(ROOM_CLOSED, handleRoomClosed);
       socket?.off(ROOM_LEAVE, handleRoomLeave);
     };
   }, [socket, dispatch]);
 
   const handleRoomJoinRequest = (requestedRoomId: string): void => {
-    socket?.emit(ROOM_JOIN_REQUEST, {roomId: requestedRoomId});
+    toastInfo('person want to join the room')
+    socket?.emit(ROOM_JOIN_REQUEST, { roomId: requestedRoomId });
   };
 
   const handleAccept = (requestId: string) => {
@@ -98,24 +110,24 @@ export const useRoomActions = () => {
       return;
     }
 
-    socket?.emit(ROOM_JOIN_ACCEPT, {roomId, requestId});
+    socket?.emit(ROOM_JOIN_ACCEPT, { roomId, requestId });
     dispatch(addMembers(member.user));
-    dispatch(removeJoinRequestMember({id: requestId}));
+    dispatch(removeJoinRequestMember({ id: requestId }));
   };
 
   const handleReject = (requestId: string) => {
     const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) return;
 
-    socket?.emit(ROOM_JOIN_REJECTE, {roomId, requestId});
-    dispatch(removeJoinRequestMember({id: requestId}));
+    socket?.emit(ROOM_JOIN_REJECTE, { roomId, requestId });
+    dispatch(removeJoinRequestMember({ id: requestId }));
   };
 
   const handleLeaveRoom = () => {
     if (!roomId) return;
-    socket?.emit(ROOM_LEAVE, {roomId});
+    socket?.emit(ROOM_LEAVE, { roomId });
 
-    dispatch(clearRoom());
+    dispatch(clearRoom({roomId}));
   };
 
   return {

@@ -1,12 +1,36 @@
 import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
-import type {JoinRequestedMember, member, Room} from "../types/room.types";
+import type {
+  JoinRequestedMember,
+  member,
+  PbState,
+  Room,
+} from "../types/room.types";
 
-const initialState: Room = {
-  roomId:
-    JSON.parse(sessionStorage.getItem("roomId") ?? "null")?.roomId ?? null,
-  host: JSON.parse(sessionStorage.getItem("roomId") ?? "null")?.host ?? null,
+function safeParse<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+type StoredSession = {roomId?: string | null; host?: member | null};
+const storedSession = safeParse<StoredSession>(sessionStorage.getItem("roomId"));
+const initialRoomId = storedSession?.roomId ?? null;
+
+type RoomSliceState = Room & {
+  playbackStates: PbState | null;
+};
+
+const initialState: RoomSliceState = {
+  roomId: initialRoomId,
+  host: storedSession?.host ?? null,
   members: [],
   joinRequestedMember: [],
+  playbackStates: initialRoomId
+    ? safeParse<PbState>(localStorage.getItem(initialRoomId))
+    : null,
 };
 
 const socketSlice = createSlice({
@@ -20,9 +44,32 @@ const socketSlice = createSlice({
       state.roomId = action.payload.roomId;
       state.host = action.payload.host;
       state.members = action.payload.members;
+      if (action.payload.roomId) {
+        sessionStorage.setItem(
+          "roomId",
+          JSON.stringify({
+            roomId: action.payload.roomId,
+            host: action.payload.host,
+          }),
+        );
+      }
     },
+
+    setPlaybackState: (state, action: PayloadAction<PbState | null>) => {
+      state.playbackStates = action.payload;
+      if (state.roomId ) {
+        if (action.payload) {
+          localStorage.setItem(state.roomId, JSON.stringify(action.payload));
+        } else {
+          localStorage.removeItem(state.roomId);
+        }
+      }
+    },
+
     addMembers: (state, action: PayloadAction<member>) => {
-      state.members.push(action.payload);
+      if (!state.members.some((m) => m.id === action.payload.id)) {
+        state.members.push(action.payload);
+      }
     },
     addJoinRequestedMember: (
       state,
@@ -33,11 +80,17 @@ const socketSlice = createSlice({
     setJoinRequests: (state, action: PayloadAction<JoinRequestedMember[]>) => {
       state.joinRequestedMember = action.payload;
     },
-    clearRoom: (state) => {
+    
+    clearRoom: (state,action:PayloadAction<{roomId:string}>) => {
+      
+      if (action.payload.roomId) {
+        localStorage.removeItem(action.payload.roomId);
+      }
       state.roomId = null;
       state.host = null;
       state.members = [];
       state.joinRequestedMember = [];
+      state.playbackStates = null;
       sessionStorage.removeItem("roomId");
     },
     removeJoinRequestMember: (
@@ -53,6 +106,7 @@ const socketSlice = createSlice({
 
 export const {
   setRoom,
+  setPlaybackState,
   addMembers,
   addJoinRequestedMember,
   removeJoinRequestMember,
