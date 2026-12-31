@@ -32,7 +32,7 @@ export const useSocket = () => {
     return () => {
       socket.disconnect();
     };
-  }, [accessToken, roomId, dispatch, host]);
+  }, [accessToken, dispatch, host]);
 
   return {socket, roomId, host, members};
 };

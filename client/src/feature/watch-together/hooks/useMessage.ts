@@ -26,9 +26,10 @@ export const useMessage = () => {
     };
   }, [socket, dispatch]);
 
-  const handleMessage = (inpMsg: string) => {
-    setInpMsg(inpMsg);
-    socket?.emit(MESSAGE, {roomId, message: inpMsg});
+  const handleMessage = (rawMsg: string) => {
+    const trimmed = rawMsg.trim();
+    if (!roomId || !trimmed) return;
+    socket?.emit(MESSAGE, {roomId, message: trimmed});
     setInpMsg("");
   };
 

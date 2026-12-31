@@ -31,7 +31,7 @@ const MainLayout = () => {
       return;
     }
     if (user?.id !== host?.id) {
-      toast.info("only host can change page");
+      toast.info("Host change the page");
       navigate(`/video/watch/${videoId}`);
     }
   }, [

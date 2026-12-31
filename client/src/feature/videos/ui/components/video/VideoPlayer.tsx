@@ -45,8 +45,19 @@ const VideoPlayer = ({
   autoPlay = false,
   children,
   className,
+  isHost
 }: PropType) => {
-  const {onPause, onPlay, player,videoSeek} = useVideoAction();
+  
+  const {
+    onPause,
+    onPlay,
+    player,
+    videoSeek,
+    roomId,
+    isHost: isRoomHost,
+  } = useVideoAction();
+  
+  const isMember = Boolean(roomId && !(isHost ?? isRoomHost));
   return (
     <div>
       <Container
@@ -97,15 +108,26 @@ const VideoPlayer = ({
 
             <Controls.Group className="flex items-center justify-between gap-3">
               <span className="flex items-center ">
-                <PlayButton
-                  className={btn}
-                  onClick={player.paused ? onPlay : onPause}
-                  render={(props, state) => (
-                    <button {...props}>
-                      {state.paused ? <LuPlay /> : <LuPause />}
-                    </button>
-                  )}
-                />
+                {isMember ? (
+                  <button
+                    type="button"
+                    className={btn}
+                    aria-label={player.paused ? "Play" : "Pause"}
+                    onClick={player.paused ? onPlay : onPause}
+                  >
+                    {player.paused ? <LuPlay /> : <LuPause />}
+                  </button>
+                ) : (
+                  <PlayButton
+                    className={btn}
+                    onClick={player.paused ? onPlay : onPause}
+                    render={(props, state) => (
+                      <button {...props}>
+                        {state.paused ? <LuPlay /> : <LuPause />}
+                      </button>
+                    )}
+                  />
+                )}
 
                 <MuteButton
                   className={btn}

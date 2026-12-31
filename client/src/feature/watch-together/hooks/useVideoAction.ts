@@ -1,5 +1,8 @@
-import {useEffect, useState} from "react";
-import {useAppSelector} from "../../../app/store/hooks/storeHookes";
+import {useCallback, useEffect, useRef} from "react";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../app/store/hooks/storeHookes";
 import {showAppError, toastInfo} from "../../../shared/utils/helpers/toast";
 import {usePlayer} from "../../videos/player";
 import {
@@ -10,6 +13,7 @@ import {
   VIDEO_SEEK,
   VIDEO_SET,
 } from "../events";
+import {setPlaybackState} from "../state/socketSlice";
 import type {PbState} from "../types/room.types";
 import {useSocket} from "./useSocket";
 
@@ -19,11 +23,13 @@ type VideoChangedPayload = {
 
 export const useVideoAction = () => {
   const {socket, roomId, host} = useSocket();
-  const [playbackStates, setPlaybackStates] = useState<PbState | null>(null);
+  const dispatch = useAppDispatch();
+  const playbackStates = useAppSelector((s) => s.room.playbackStates);
   const {user} = useAppSelector((s) => s.auth);
   const isHost = user?.id === host?.id;
-  
-  // state is  playerState
+  const lastSyncedKeyRef = useRef<string | null>(null);
+
+  // usePlayer return player state 
   const player = usePlayer((state) => ({
     currentTime: state.currentTime,
     paused: state.paused,
@@ -33,94 +39,124 @@ export const useVideoAction = () => {
     seek: state.seek,
   }));
 
-  useEffect(() => {
-    if (roomId) {
-      setPlaybackStates(JSON.parse(localStorage.getItem(roomId) ?? "null"));
-    }
-  }, [roomId]);
-
-  useEffect(() => {
-    if (!player || !socket) return;
-
-    const videoChage = (data: VideoChangedPayload) => {
-      const state = data?.playbackStates;
-      if (!state?.videoId) return;
-      setPlaybackStates(state);
-    };
-
-    const syncPlayback = async (data: PbState) => {
-      if (!roomId) return;
+  const applyPlayerState = useCallback(
+    async (state: PbState) => {
+      if (!player || !Number.isFinite(player.duration) || player.duration <= 0) {
+        return;
+      }
 
       try {
-        await player.seek(data.time);
-
-        if (data.isPlaying) {
+        await player.seek(state.time);
+        if (state.isPlaying) {
           await player.play();
         } else {
           player.pause();
         }
-
-        setPlaybackStates(data);
-        localStorage.setItem(roomId, JSON.stringify(data));
       } catch (error) {
         console.error("Failed to sync playback", error);
-        socket?.on(ERROR, (err) => showAppError(err.message));
       }
+    },
+    [player],
+  );
+
+  useEffect(() => {
+    if (!roomId || playbackStates) return;
+    const raw = localStorage.getItem(roomId);
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw) as PbState | null;
+      if (saved) dispatch(setPlaybackState(saved));
+    } catch {
+      // ignore invalid stored playback state
+    }
+  }, [roomId, playbackStates, dispatch]);
+
+  useEffect(() => {
+    if (!roomId || isHost || !playbackStates?.videoId) return;
+    if (!Number.isFinite(player.duration) || player.duration <= 0) return;
+
+    const syncKey = `${roomId}:${playbackStates.videoId}:${playbackStates.updatedAt}`;
+    if (lastSyncedKeyRef.current === syncKey) return;
+    lastSyncedKeyRef.current = syncKey;
+
+    void applyPlayerState(playbackStates);
+  }, [roomId, isHost, playbackStates, player.duration, applyPlayerState]);
+
+  useEffect(() => {
+    if (!player || !socket || !roomId) return;
+
+    const videoChage = (data: VideoChangedPayload) => {
+      const state = data?.playbackStates;
+      if (!state?.videoId) return;
+      dispatch(setPlaybackState(state));
     };
 
-    const videoSeek = async () => {
-      if (!roomId) return;
-      socket?.on(VIDEO_SEEK, (data: PbState) => {
-        setPlaybackStates(data);
-        localStorage.setItem(roomId, JSON.stringify(data));
-      });
+    const syncPlayback = async (data: PbState) => {
+      dispatch(setPlaybackState(data));
+      lastSyncedKeyRef.current = `${roomId}:${data.videoId}:${data.updatedAt}`;
+      await applyPlayerState(data);
     };
 
-    if (!roomId) return;
-    localStorage.setItem(roomId, JSON.stringify(playbackStates));
+    const handleVideoSeek = async (data: PbState) => {
+      dispatch(setPlaybackState(data));
+      lastSyncedKeyRef.current = `${roomId}:${data.videoId}:${data.updatedAt}`;
+      await applyPlayerState(data);
+    };
 
-    socket?.on(VIDEO_CHANGED, videoChage);
-    socket?.on(VIDEO_PLAY, syncPlayback);
-    socket?.on(VIDEO_PAUSE, syncPlayback);
-    socket?.on(VIDEO_SEEK, videoSeek);
+    const handleError = (err: {message?: string}) => {
+      if (err?.message) showAppError(err.message);
+    };
+
+    socket.on(VIDEO_CHANGED, videoChage);
+    socket.on(VIDEO_PLAY, syncPlayback);
+    socket.on(VIDEO_PAUSE, syncPlayback);
+    socket.on(VIDEO_SEEK, handleVideoSeek);
+    socket.on(ERROR, handleError);
 
     return () => {
-      socket?.off(VIDEO_CHANGED, videoChage);
-      socket?.off(VIDEO_PLAY, syncPlayback);
-      socket?.off(VIDEO_PAUSE, syncPlayback);
-      socket?.off(VIDEO_SEEK, videoSeek);
+      socket.off(VIDEO_CHANGED, videoChage);
+      socket.off(VIDEO_PLAY, syncPlayback);
+      socket.off(VIDEO_PAUSE, syncPlayback);
+      socket.off(VIDEO_SEEK, handleVideoSeek);
+      socket.off(ERROR, handleError);
     };
-  }, [socket, playbackStates, roomId, player]);
+  }, [socket, roomId, player, dispatch, applyPlayerState]);
 
   const videoSet = (videoId: string) => {
     if (!roomId || !videoId) return;
     socket?.emit(VIDEO_SET, {roomId, videoId});
-    toastInfo("video is set by host");
+    if (!isHost) {
+      toastInfo("video is set by host");
+    }
   };
 
   const onPlay = () => {
     if (!roomId) return;
 
-    if (isHost) {
-      void player.play();
-    } else {
+    if (!isHost) {
       toastInfo("Only the host can control playback");
       return;
     }
 
-    if (!Number.isFinite(player.currentTime)) return;
+    void player.play();
+    toastInfo("video is played by host");
 
+    if (!Number.isFinite(player.currentTime)) return;
     socket?.emit(VIDEO_PLAY, {roomId, time: player.currentTime});
   };
 
   const onPause = () => {
-    if (!roomId && !isHost) {
+    if (!roomId) return;
+
+    if (!isHost) {
       toastInfo("Only the host can control playback");
       return;
     }
+
+    player.pause();
+    toastInfo("video is paused by host");
     if (!Number.isFinite(player.currentTime)) return;
     socket?.emit(VIDEO_PAUSE, {roomId, time: player.currentTime});
-    player.pause();
   };
 
   const videoSeek = (time: number) => {
@@ -129,5 +165,14 @@ export const useVideoAction = () => {
     onPause();
   };
 
-  return {playbackStates, player, videoSet, onPlay, onPause, videoSeek};
+  return {
+    playbackStates,
+    player,
+    roomId,
+    isHost,
+    videoSet,
+    onPlay,
+    onPause,
+    videoSeek,
+  };
 };

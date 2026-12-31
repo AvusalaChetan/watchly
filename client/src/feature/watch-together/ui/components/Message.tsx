@@ -1,7 +1,7 @@
 type MessageProps = {
   name: string;
   message: string;
-  createdAt: string | Date;
+  createdAt?: string | number | Date | null;
   isHost?: boolean;
   isOwn?: boolean;
 };
@@ -34,10 +34,14 @@ const hash = (name: string) =>
 
 const Message = ({name, message, createdAt, isHost, isOwn}: MessageProps) => {
   const index = hash(name) % COLORS.length;
-  const time = new Date(createdAt).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const parsedDate = createdAt != null ? new Date(createdAt) : null;
+  const time =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
 
   return (
     <div className={`flex ${isOwn ? "justify-end" : "justify-start"}`}>
