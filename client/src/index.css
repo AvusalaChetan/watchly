@@ -10,8 +10,9 @@
   /* --primary: #e50914; */
   --primary: #ef233c;
   --primary-hover: #c20812;
-  --success: #4ade80;
-  --success-hover: #16a34a;
+  --success:#4ade80;
+  --success-hover:#16a34a;
+
 }
 
 html,
@@ -24,6 +25,8 @@ body {
   color: var(--foreground);
 }
 
+
+ 
 ::-webkit-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(18, 19, 19, 0.6) transparent;
@@ -50,9 +53,11 @@ body {
   background-clip: padding-box;
 }
 
+
 button {
   cursor: pointer;
 }
+
 
 .link-underline::before {
   content: "";
@@ -84,6 +89,7 @@ button {
     transition: none;
   }
 }
+
 
 /* toast */
 
@@ -130,28 +136,4 @@ button {
   color: #fff;
   font-size: 13px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
-}
-
-.my-toast {
-  border: 1px solid transparent;
-}
-
-.my-toast.Toastify__toast--success {
-  border-color: #22c55e;
-  color: #22c55e;
-}
-
-.my-toast.Toastify__toast--error {
-  border-color: #ef4444;
-  color: #ef4444;
-}
-
-.my-toast.Toastify__toast--warning {
-  border-color: #f59e0b;
-  color: #f59e0b;
-}
-
-.my-toast.Toastify__toast--info {
-  border-color: #3b82f6;
-  color: #3b82f6;
 }

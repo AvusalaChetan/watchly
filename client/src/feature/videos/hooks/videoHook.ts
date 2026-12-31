@@ -1,12 +1,12 @@
 import type {InfiniteData} from "@tanstack/react-query";
 import {useInfiniteQuery, useQuery} from "@tanstack/react-query";
+import {isAxiosError} from "axios";
 import {useState} from "react";
 import {toast} from "react-toastify";
 import {api} from "../../../config/axiosInstance";
 import {queryClient} from "../../../main";
 import type {FormDataTypes, Video} from "../types/video.types";
 
-import {showAppError} from "../../../shared/utils/helpers/toast";
 import type {VideoListResponse} from "../../videos/types/video.types";
 
 export const useVideos = () => {
@@ -78,7 +78,11 @@ export const useUploadVideo = () => {
       const res = await api.post("/videos", formData);
       return res.data;
     } catch (error) {
-      showAppError(error);
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data?.message);
+      } else {
+        toast.error((error as Error).message);
+      }
     }
   };
 
@@ -113,7 +117,11 @@ export const useDeleteVideo = () => {
 
       toast.success(res?.data?.message);
     } catch (error) {
-      showAppError(error);
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data?.message);
+      } else {
+        toast.error((error as Error).message);
+      }
     }
   };
 
@@ -124,10 +132,14 @@ export const useUpdateVideo = () => {
   const updateVideo = async (data: FormDataTypes, id: string) => {
     try {
       const res = await api.patch(`/videos/${id}`, data);
-
+    
       return res?.data;
     } catch (error) {
-      showAppError(error);
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data?.message);
+      } else {
+        toast.error((error as Error).message);
+      }
     }
   };
 

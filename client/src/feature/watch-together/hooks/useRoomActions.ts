@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import {useEffect} from "react";
+import {toast} from "react-toastify";
 import {
   useAppDispatch,
   useAppSelector,
 } from "../../../app/store/hooks/storeHookes";
-import { toastInfo } from "../../../shared/utils/helpers/toast";
 import {
   ROOM_CLOSED,
   ROOM_JOIN_ACCEPT,
@@ -20,7 +20,7 @@ import {
   removeJoinRequestMember,
   setRoom,
 } from "../state/socketSlice";
-import { useSocket } from "./useSocket";
+import {useSocket} from "./useSocket";
 
 type JoinRequestReceived = {
   userRequest: {
@@ -55,7 +55,7 @@ export const useRoomActions = () => {
       dispatch(clearRoom());
     };
     const handleRoomLeave = (data: {message: string}) => {
-      toastInfo(data.message);
+      toast.info(data.message);
     };
 
     socket?.on(ROOM_JOIN_RECEIVED, handleJoinReceived);
@@ -94,7 +94,7 @@ export const useRoomActions = () => {
   const handleAccept = (requestId: string) => {
     const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) {
-      toastInfo("You've already joined this room.");
+      toast.info("You've already joined this room.");
       return;
     }
 

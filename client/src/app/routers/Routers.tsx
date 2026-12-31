@@ -52,7 +52,9 @@ const routers = createBrowserRouter([
           },
           {
             path: "otp",
-            element: <Otp/>,
+            element: (
+               <Otp/>
+            ),
           },
         ],
       },
