@@ -17,118 +17,6 @@ import {
 import {playbackStates} from "../state/playbackStates.js";
 import {room} from "../state/rooms.js";
 
-const DISCONNECT_GRACE_MS = 15_000;
-const pendingDisconnects = new Map<string, NodeJS.Timeout>();
-
-type LeaveReason = "left" | "disconnected";
-
-async function removeMemberOrCloseRoom({
-  io,
-  roomId,
-  userId,
-  username,
-  reason,
-}: {
-  io: Server;
-  roomId: string;
-  userId: string;
-  username: string;
-  reason: LeaveReason;
-}) {
-  const r = room.get(roomId);
-  if (!r) return;
-
-  if (r.hostId.toString() === userId) {
-    io.to(roomId).emit(ROOM_CLOSED, {
-      message:
-        reason === "disconnected"
-          ? "Host disconnected and the room was closed"
-          : "Host left the room and the room was closed",
-    });
-
-    io.in(roomId).socketsLeave(roomId);
-    room.delete(roomId);
-    playbackStates.delete(roomId);
-    await requestModel.deleteMany({roomId});
-    return;
-  }
-
-  if (!r.members.includes(userId)) return;
-
-  r.members = r.members.filter((memberId: string) => memberId !== userId);
-  r.memberDetails = r.memberDetails.filter((m) => m.id !== userId);
-  await requestModel.deleteOne({roomId, user: userId});
-  io.in("user:" + userId).socketsLeave(roomId);
-
-  if (r.members.length === 0) {
-    room.delete(roomId);
-    playbackStates.delete(roomId);
-    await requestModel.deleteMany({roomId});
-    return;
-  }
-
-  io.to(roomId).emit(ROOM_LEAVE, {
-    userId,
-    message:
-      reason === "disconnected"
-        ? `${username} disconnected from the room`
-        : `${username} has left the room`,
-  });
-}
-
-export function cancelPendingDisconnect(userId: string) {
-  const timer = pendingDisconnects.get(userId);
-  if (!timer) return;
-  clearTimeout(timer);
-  pendingDisconnects.delete(userId);
-}
-
-export async function scheduleDisconnectCleanup(io: Server, socket: Socket) {
-  const user = socket.data?.user;
-  if (!user?._id) return;
-
-  const userId: string = user._id.toString();
-
-  try {
-    const remaining = await io.in("user:" + userId).fetchSockets();
-    if (remaining.length > 0) return;
-  } catch (error) {
-    console.error("Failed to check active sockets on disconnect", error);
-    return;
-  }
-
-  cancelPendingDisconnect(userId);
-
-  const timer = setTimeout(async () => {
-    pendingDisconnects.delete(userId);
-
-    try {
-      const activeSockets = await io.in("user:" + userId).fetchSockets();
-      if (activeSockets.length > 0) return;
-
-      const joinedRooms = Array.from(room.entries()).filter(
-        ([, r]) => r.hostId.toString() === userId || r.members.includes(userId),
-      );
-
-      for (const [roomId] of joinedRooms) {
-        await removeMemberOrCloseRoom({
-          io,
-          roomId,
-          userId,
-          username: user.username,
-          reason: "disconnected",
-        });
-      }
-    } catch (error) {
-      console.error("Disconnect room cleanup failed", error);
-    }
-  }, DISCONNECT_GRACE_MS);
-
-  // Don't keep the Node process alive solely for an idle disconnect grace timer.
-  timer.unref();
-  pendingDisconnects.set(userId, timer);
-}
-
 export function registerRoomHandlers(io: Server, socket: Socket) {
   const {user} = socket.data;
   socket.join("user:" + user._id.toString());
@@ -139,11 +27,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
     room.set(roomId, {
       hostId: user._id.toString(),
-      hostUsername: user.username.trim(),
       members: [user._id.toString()],
-      memberDetails: [
-        {id: user._id.toString(), username: user.username.trim()},
-      ],
       playing: false,
       time: 0,
       updatedAt: now,
@@ -245,7 +129,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
           socket.emit(ERROR, {message: "join request not found"});
           return;
         }
-        
         if (request.status !== "pending") {
           socket.emit(ERROR, {message: "join request is no longer pending"});
           return;
@@ -259,27 +142,21 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         if (!r.members.includes(requesterId)) {
           r.members.push(requesterId);
         }
-        if (!r.memberDetails.some((m) => m.id === requesterId)) {
-          r.memberDetails.push({id: requesterId, username: requesterName});
-        }
 
         io.in("user:" + requesterId).socketsJoin(roomId);
         const pbState = playbackStates.get(roomId);
 
-        io.to("user:" + requesterId).emit(ROOM_JOIN_ACCEPTED, {
-          roomId,
-          host: {id: r.hostId, username: r.hostUsername},
-          members: r.memberDetails,
-          message: "Playback state",
-          pbState: pbState ?? null,
-        });
-
-        io.to(roomId)
-          .except("user:" + requesterId)
-          .emit(ROOM_JOIN_ACCEPTED, {
-            message: `${requesterName} is joined`,
-            member: {id: requesterId, username: requesterName},
+        if (pbState) {
+          io.to("user:" + requesterId).emit(ROOM_JOIN_ACCEPTED, {
+            roomId,
+            message: "Playback state",
+            pbState,
           });
+        }
+
+        io.to(roomId).emit(ROOM_JOIN_ACCEPTED, {
+          message: `${requesterName} is joined`,
+        });
       } catch (error) {
         console.error("room:join-accept failed", error);
         socket.emit(ERROR, {message: "something went wrong"});
@@ -351,12 +228,25 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
         return;
       }
 
-      await removeMemberOrCloseRoom({
-        io,
-        roomId,
-        userId,
-        username: user.username,
-        reason: "left",
+      if (r.hostId.toString() === userId) {
+        io.to(roomId).emit(ROOM_CLOSED, {
+          message: "Host left the room and the room was closed",
+        });
+
+        io.in(roomId).socketsLeave(roomId);
+        room.delete(roomId);
+        playbackStates.delete(roomId);
+        await requestModel.deleteMany({roomId});
+        return;
+      }
+
+      r.members = r.members.filter((memberId: string) => memberId !== userId);
+      await requestModel.deleteOne({roomId, user: user._id});
+
+      io.in("user:" + userId).socketsLeave(roomId);
+
+      io.to(roomId).emit(ROOM_LEAVE, {
+        message: `${user.username} has left the room`,
       });
     } catch (error) {
       console.error("ROOM_LEAVE failed", error);

@@ -29,14 +29,7 @@ export interface ServerToClientEvents {
   "room:created": (data: {roomId: string}) => void;
   "room:leave": (data: {roomId: string}) => void;
   "room:join-request": (data: JoinRequestPayload) => void;
-  "room:join-accepted": (data: {
-    roomId?: string;
-    host?: {id: string; username: string};
-    members?: {id: string; username: string}[];
-    member?: {id: string; username: string};
-    message: string;
-    pbState?: PlaybackState | null;
-  }) => void;
+  "room:join-accepted": (data: {message: string,pbState?:PlaybackState}) => void;
 }
 
 export interface InterServerEvents {}

@@ -54,13 +54,12 @@ export async function reConnectHandler(socket: Socket) {
             message: `${socket.data.user.username} rejoined`,
           });
 
-          socket.emit(ROOM_JOIN_ACCEPTED, {
-            roomId,
-            host: {id: r.hostId, username: r.hostUsername},
-            members: r.memberDetails,
-            message: "Playback state",
-            pbState: pbState ?? null,
-          });
+          if (pbState) {
+            socket.emit(ROOM_JOIN_ACCEPTED, {
+              message: "Playback state",
+              pbState,
+            });
+          }
         }
       }
     }

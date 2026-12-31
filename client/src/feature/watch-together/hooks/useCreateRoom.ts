@@ -11,17 +11,11 @@ export const useCreateRoom = () => {
   const dispatch = useAppDispatch();
   
   useEffect(() => {
-    const handleRoomCreated = (data: Room) => {
+    socket?.on(ROOM_CREATED, (data: Room) => {
       console.log("room created ==> ", data);
       dispatch(setRoom(data));
       toastInfo("Room created successfully.");
-    };
-
-    socket?.on(ROOM_CREATED, handleRoomCreated);
-
-    return () => {
-      socket?.off(ROOM_CREATED, handleRoomCreated);
-    };
+    });
   }, [socket, dispatch]);
 
   const handleCreateRoom = () => {

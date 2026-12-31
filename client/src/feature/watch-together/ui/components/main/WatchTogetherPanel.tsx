@@ -8,7 +8,6 @@ import ReqBar from "../ReqBar";
 import RoomCodeBar from "../RoomCodeBar";
 import RoomActions from "./RoomActions";
 import RoomChat from "./RoomChat";
-import { toastError } from "../../../../../shared/utils/helpers/toast";
 
 type Prop = {
   onClose: () => void;
@@ -31,13 +30,9 @@ const WatchTogetherPanel = ({onClose, className}: Prop) => {
 
   const handleCopy = async () => {
     if (!roomId) return;
-  try {
-     await navigator.clipboard.writeText(roomId);
+    await navigator.clipboard.writeText(roomId);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500); 
-  } catch (error) {
-    toastError((error as Error).message)
-  }
+    setTimeout(() => setCopied(false), 1500);
   };
   
   return (

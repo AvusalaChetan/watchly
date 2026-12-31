@@ -4,7 +4,7 @@ export type message = {
   roomId: string | null;
   user: {id: string; username: string,isHost:boolean};
   message: string ;
-  createdAt: string | number | null;
+  createdAt: string | null;
   hostId:string | null
 };
 

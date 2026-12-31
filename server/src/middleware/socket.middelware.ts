@@ -17,12 +17,7 @@ export const socketAuthenticated = async (
       socket.handshake.headers.authorization?.split(" ")[1];
     const {userId, role} = readAccessToken(token);
     const user = await userModel.findById(userId);
-    
-    if (!user) {
-      next(new Error('no user exist'));
-      return
-    };
-
+    if (!user) return;
     socket.data.user = user;
  
     next();
