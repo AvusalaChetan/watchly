@@ -1,9 +1,9 @@
-import {useEffect} from "react";
-import {toast} from "react-toastify";
+import { useEffect } from "react";
 import {
   useAppDispatch,
   useAppSelector,
 } from "../../../app/store/hooks/storeHookes";
+import { toastInfo } from "../../../shared/utils/toast";
 import {
   ROOM_CLOSED,
   ROOM_JOIN_ACCEPT,
@@ -20,7 +20,7 @@ import {
   removeJoinRequestMember,
   setRoom,
 } from "../state/socketSlice";
-import {useSocket} from "./useSocket";
+import { useSocket } from "./useSocket";
 
 type JoinRequestReceived = {
   userRequest: {
@@ -50,17 +50,21 @@ export const useRoomActions = () => {
           updatedAt: data.userRequest.updatedAt,
         }),
       );
+      toastInfo(`${data.userRequest.user.username} has requested to join the room.`);
     };
     const handleRoomClosed = () => {
+      toastInfo("Room has been closed by the host.");
       dispatch(clearRoom());
     };
     const handleRoomLeave = (data: {message: string}) => {
-      toast.info(data.message);
+      toastInfo(data.message);
     };
 
     socket?.on(ROOM_JOIN_RECEIVED, handleJoinReceived);
     socket?.on(ROOM_CLOSED, handleRoomClosed);
     socket?.on(ROOM_LEAVE, handleRoomLeave);
+
+    
 
     socket?.on(ROOM_JOIN_ACCEPTED, (data: unknown) => {
       if (
@@ -76,6 +80,7 @@ export const useRoomActions = () => {
             members: [],
           }),
         );
+        toastInfo("You have been accepted into the room.");
       }
     });
 
@@ -94,7 +99,7 @@ export const useRoomActions = () => {
   const handleAccept = (requestId: string) => {
     const member = joinRequestedMember.find((m) => m.id === requestId);
     if (!member) {
-      toast.info("You've already joined this room.");
+      toastInfo("You've already joined this room.");
       return;
     }
 

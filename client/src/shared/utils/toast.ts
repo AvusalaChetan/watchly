@@ -7,7 +7,7 @@ export const toastError = (message: string) => {
   toast.error(message ?? "something went wrong");
 };
 
-export const showAppError = (error: unknown) => {
+export const appError = (error: unknown) => {
   if (axios.isAxiosError(error)) {
     const ErrorData = error?.response?.data as {
       message: string;
@@ -15,7 +15,7 @@ export const showAppError = (error: unknown) => {
     };
     toastError(ErrorData?.message ?? "something went wrong");
   } else {
-    toastError((error as Error).message);
+    toastError((error as Error).message ?? "something went wrong");
   }
 };
 

@@ -1,6 +1,7 @@
-import {useEffect, useState} from "react";
-import {useAppSelector} from "../../../app/store/hooks/storeHookes";
-import {usePlayer} from "../../videos/player";
+import { useEffect, useState } from "react";
+import { useAppSelector } from "../../../app/store/hooks/storeHookes";
+import { toastError } from "../../../shared/utils/toast";
+import { usePlayer } from "../../videos/player";
 import {
   ERROR,
   VIDEO_CHANGED,
@@ -9,9 +10,8 @@ import {
   VIDEO_SEEK,
   VIDEO_SET,
 } from "../events";
-import type {PbState} from "../types/room.types";
-import {useSocket} from "./useSocket";
-import {toast} from "react-toastify";
+import type { PbState } from "../types/room.types";
+import { useSocket } from "./useSocket";
 
 type VideoChangedPayload = {
   playbackStates: PbState | null;
@@ -61,9 +61,10 @@ export const useVideoAction = () => {
 
         setPlaybackStates(data);
         localStorage.setItem(roomId, JSON.stringify(data));
+        // toastInfo(`Playback synced to ${data.time} seconds.`);
       } catch (error) {
         console.error("Failed to sync playback", error);
-        socket?.on(ERROR, (err) => toast.error(err.message));
+        socket?.on(ERROR, (err) => toastError(err.message));
       }
     };
 
@@ -71,7 +72,7 @@ export const useVideoAction = () => {
       if (!roomId) return;
 
       socket?.on(VIDEO_SEEK, (data: PbState) => {
-         setPlaybackStates(data);
+        setPlaybackStates(data);
         localStorage.setItem(roomId, JSON.stringify(data));
       });
     };
@@ -95,38 +96,25 @@ export const useVideoAction = () => {
   const videoSet = (videoId: string) => {
     if (!roomId || !videoId) return;
     socket?.emit(VIDEO_SET, {roomId, videoId});
-    toast.info("video is set by host");
   };
 
   const onPlay = () => {
     if (!roomId) return;
-
-    if (isHost) {
-      void player.play();
-    } else {
-      toast.info("Only the host can control playback");
-      return;
-    }
-
     if (!Number.isFinite(player.currentTime)) return;
-
     socket?.emit(VIDEO_PLAY, {roomId, time: player.currentTime});
   };
 
   const onPause = () => {
     if (!roomId && !isHost) {
-      toast.info("Only the host can control playback");
       return;
     }
     if (!Number.isFinite(player.currentTime)) return;
     socket?.emit(VIDEO_PAUSE, {roomId, time: player.currentTime});
-    player.pause();
   };
 
   const videoSeek = (time: number) => {
     if (!roomId) return;
-     socket?.emit(VIDEO_SEEK, {roomId, time});
-     onPause()
+    socket?.emit(VIDEO_SEEK, {roomId, time});
   };
 
   return {playbackStates, player, videoSet, onPlay, onPause, videoSeek};
